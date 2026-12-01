@@ -55,12 +55,20 @@ describe('health route', () => {
         return sessionStore as T;
       }
 
+      if (key === 'services.authProvider.url') {
+        return 'http://authProvider.example.test/' as T;
+      }
+
       if (key === 'services.case.url') {
         return 'http://ccd.example.test/' as T;
       }
 
       if (key === 'services.orchestrationService.url') {
         return 'http://orchestrationService.example.test/' as T;
+      }
+
+      if (key === 'services.caseDocumentManagement.url') {
+        return 'http://cdam.example.test/' as T;
       }
 
       throw new Error(`Unexpected config key: ${key}`);
@@ -76,16 +84,21 @@ describe('health route', () => {
     mockConfig();
   });
 
-  test('adds a CCD health check using services.case.url', () => {
+  test('adds AuthProvider/CCD/OrchestrationService/CDAM health checks', () => {
     const app = { locals: {} } as Application;
 
     health(app);
 
+    expect(web).toHaveBeenCalledWith('http://authProvider.example.test/health');
     expect(web).toHaveBeenCalledWith('http://ccd.example.test/health');
     expect(web).toHaveBeenCalledWith('http://orchestrationService.example.test/health');
+    expect(web).toHaveBeenCalledWith('http://cdam.example.test/health');
     expect(addTo).toHaveBeenCalledWith(app, expect.objectContaining({
       checks: expect.objectContaining({
+        authProvider: { type: 'web', url: 'http://authProvider.example.test/health' },
         ccd: { type: 'web', url: 'http://ccd.example.test/health' },
+        orchestrationService: { type: 'web', url: 'http://orchestrationService.example.test/health' },
+        cdam: { type: 'web', url: 'http://cdam.example.test/health' },
         redis: expect.objectContaining({ type: 'raw' }),
       }),
       readinessChecks: expect.objectContaining({
