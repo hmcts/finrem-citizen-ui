@@ -11,6 +11,7 @@ import {
   getLinkingEventType,
   validateAccessCodeFormat,
 } from '../../functions/util/accessCodeUtil';
+import { refreshUserNfdCaseFlag,resolveIsUserRepresented } from '../../functions/util/homePageUtil';
 import { oidcMiddleware } from '../../middleware';
 
 const { Logger } = require('@hmcts/nodejs-logging');
@@ -77,6 +78,8 @@ export default function setupEnterAccessCodeRoute(app: Application): void {
       req.session.caseRole = role;
       if (user) {
         user.caseRole = role;
+        user.isRepresented = resolveIsUserRepresented(req.session);
+        await refreshUserNfdCaseFlag(user, logger);
       }
 
       // Set case user name based on role
@@ -85,12 +88,12 @@ export default function setupEnterAccessCodeRoute(app: Application): void {
       } else if (role === CaseRole.RESPONDENT) {
         req.session.caseUserName = req.session.caseData.respondentFlags?.partyName || CaseUserNames.RESPONDENT;
       }
+
     } catch (error) {
       logger.error('Failed to link user to case via system event', { caseNumber, error });
       return res.render(ViewNames.Error);
     }
 
-    // TODO: Send confirmation email if this is a new account setup (DFR-5507)
     return res.redirect(RouteNames.dashboard);
   });
 }
