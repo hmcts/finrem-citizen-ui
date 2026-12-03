@@ -1,8 +1,8 @@
 import { State } from 'app/case/definition';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import { isDocumentUploadEnabled } from '../functions/util/document-upload-enabled';
 
 import { PublicRoutes, RouteNames } from '../constants';
+import { isDocumentUploadEnabled } from '../functions/util/document-upload-enabled';
 
 const NEW_USER_CASE_LINKING_ROUTES: ReadonlySet<string> = new Set([
   RouteNames.enterCaseNumber,

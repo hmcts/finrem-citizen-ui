@@ -31,7 +31,7 @@ const renderDashboard = (overrides: Record<string, unknown> = {}): string =>
     userName: 'Test User',
     caseNumber: 'CASE123',
     isRepresented: false,
-    latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD,
+    latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE,
     hasDivorceCase: false,
     showPreviouslyUploaded: true,
     contactEmail: 'test@example.com',
@@ -70,14 +70,14 @@ describe('Dashboard Views', () => {
   });
 
   test('shows upload CTA when isRepresented is false', () => {
-    const output = renderDashboard({ latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD });
+    const output = renderDashboard({ latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE });
 
     expect(output).toContain('Go to document upload');
     expect(output).not.toContain('You no longer have access to this case');
   });
 
   test('shows upload disabled message and hides upload CTA when uploads are disabled', () => {
-    const output = renderDashboard({ latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.UPLOAD_DISABLED });
+    const output = renderDashboard({ latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD_DISABLED });
 
     expect(output).toContain('You cannot upload documents online at the moment');
   });

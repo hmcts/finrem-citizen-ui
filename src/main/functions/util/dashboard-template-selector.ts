@@ -3,9 +3,9 @@ import { isDocumentUploadEnabled } from './document-upload-enabled';
 
 export const DashboardLatestUpdateTemplates = {
   CLOSED: 'closed',
-  GENERAL_UPLOAD: 'general-upload',
+  GENERAL_UPLOAD_AVAILABLE: 'general-upload-available',
+  GENERAL_UPLOAD_DISABLED: 'general-upload-disabled',
   REPRESENTED: 'represented',
-  UPLOAD_DISABLED: 'upload-disabled',
 } as const;
 
 export type DashboardLatestCaseUpdateTemplate =
@@ -18,7 +18,8 @@ export type DashboardLatestCaseUpdateTemplate =
  * Priority order is:
  * 1. Represented users always see `represented`.
  * 2. Unrepresented users in `State.CLOSE` see `closed`.
- * 3. Other users see 'general-upload' if document upload is enabled, otherwise they see 'upload-disabled' template.
+ * 3. Other users see 'general-upload-available' if document upload is enabled,
+ *    otherwise they see 'general-upload-disabled' template.
  *
  * @param isRepresented - Whether the current user is represented by a solicitor.
  * @param caseState - Current CCD case state from session case data.
@@ -38,6 +39,6 @@ export function getDashboardLatestCaseUpdateTemplate(isRepresented: boolean, cas
 
 function generalUploadTemplate(): DashboardLatestCaseUpdateTemplate {
   return isDocumentUploadEnabled()
-    ? DashboardLatestUpdateTemplates.GENERAL_UPLOAD
-    : DashboardLatestUpdateTemplates.UPLOAD_DISABLED;
+    ? DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE
+    : DashboardLatestUpdateTemplates.GENERAL_UPLOAD_DISABLED;
 }

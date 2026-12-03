@@ -78,7 +78,7 @@ describe('Dashboard Route', () => {
       ViewNames.Dashboard,
       expect.objectContaining({
         latestUpdate: expect.objectContaining({
-          uploadDisabled: expect.objectContaining({
+          generalUploadDisabled: expect.objectContaining({
             heading: expect.any(String),
           }),
         }),
@@ -236,7 +236,7 @@ describe('Dashboard Route', () => {
     expect(res.render).toHaveBeenCalledWith(
       ViewNames.Dashboard,
       expect.objectContaining({
-        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD,
+        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE,
         hasDivorceCase: false,
         showPreviouslyUploaded: true,
       })
@@ -255,7 +255,7 @@ describe('Dashboard Route', () => {
     expect(res.render).toHaveBeenCalledWith(
       ViewNames.Dashboard,
       expect.objectContaining({
-        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD,
+        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE,
         showPreviouslyUploaded: true,
       })
     );

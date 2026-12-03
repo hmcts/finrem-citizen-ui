@@ -1,11 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { State } from '../../../main/app/case/definition';
-import * as documentUploadEnabled from '../../../main/functions/util/document-upload-enabled';
 import {
   DashboardLatestUpdateTemplates,
   getDashboardLatestCaseUpdateTemplate,
 } from '../../../main/functions/util/dashboard-template-selector';
+import * as documentUploadEnabled from '../../../main/functions/util/document-upload-enabled';
 
 describe('getDashboardLatestCaseUpdateTemplate', () => {
   it('returns represented template when user is represented', () => {
@@ -22,7 +22,7 @@ describe('getDashboardLatestCaseUpdateTemplate', () => {
 
   it('returns active template for non-closed states when user is not represented', () => {
     expect(getDashboardLatestCaseUpdateTemplate(false, State.ORDER_MADE)).toBe(
-      DashboardLatestUpdateTemplates.GENERAL_UPLOAD
+      DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE
     );
   });
 
@@ -33,7 +33,7 @@ describe('getDashboardLatestCaseUpdateTemplate', () => {
 
     try {
       expect(getDashboardLatestCaseUpdateTemplate(false, State.ORDER_MADE)).toBe(
-        DashboardLatestUpdateTemplates.UPLOAD_DISABLED
+        DashboardLatestUpdateTemplates.GENERAL_UPLOAD_DISABLED
       );
     } finally {
       uploadEnabledSpy.mockRestore();

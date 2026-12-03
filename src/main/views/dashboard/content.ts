@@ -2,7 +2,7 @@ import { getLocalizedContent, SupportedLanguages } from '../../modules/i18n';
 
 const en = {
   latestUpdate: {
-    generalUpload: {
+    generalUploadAvailable: {
       intro: 'You are involved in a contested financial remedy case. You may need to prepare some documents and upload them for the court before your next hearing. All documents you upload for the court must be emailed to other parties in the case.',
       instructions: 'You will find instructions about which documents to prepare on the order you received from the court.',
       warning: 'You cannot use this service to submit applications such as the D11, or anything else that needs a court response, such as asking for an update from the court. You should email these to the court.',
@@ -17,7 +17,7 @@ const en = {
       helpHeading: 'If you need help',
       helpText: 'Court staff can assist you with questions about your application, but they cannot provide legal advice. For legal advice, please contact your solicitor or an independent legal adviser.',
     },
-    uploadDisabled: {
+    generalUploadDisabled: {
       heading: 'You cannot upload documents online at the moment',
       intro: 'We are currently unable to accept documents through this online service. We are working to make online document uploads available again as soon as possible.',
       postalInstruction: 'If you need to send documents to the court, you must send them by post.',
@@ -36,11 +36,11 @@ const cy: typeof en = {
   ...en,
   latestUpdate: {
     ...en.latestUpdate,
-    generalUpload: {
-      ...en.latestUpdate.generalUpload,
+    generalUploadAvailable: {
+      ...en.latestUpdate.generalUploadAvailable,
     },
-    uploadDisabled: {
-      ...en.latestUpdate.uploadDisabled,
+    generalUploadDisabled: {
+      ...en.latestUpdate.generalUploadDisabled,
       heading: 'Ni allwch uwchlwytho dogfennau ar-lein ar hyn o bryd',
     },
   },
