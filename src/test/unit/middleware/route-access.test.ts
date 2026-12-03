@@ -104,7 +104,7 @@ describe('routeAccessMiddleware', () => {
       expect(res.redirect).not.toHaveBeenCalled();
     });
 
-    it('redirects users away from upload journey routes when uploads are disabled', () => {
+    it('redirects users away from upload journey routes when document uploads are disabled', () => {
       jest.spyOn(documentUploadEnabled, 'isDocumentUploadEnabled').mockReturnValue(false);
 
       const req = makeReq(`${RouteNames.uploadJourney}/before-you-start`, {

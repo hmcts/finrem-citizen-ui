@@ -20,13 +20,13 @@ describe('getDashboardLatestCaseUpdateTemplate', () => {
     );
   });
 
-  it('returns active template for non-closed states when user is not represented', () => {
+  it('returns general upload available template for non-closed states when user is not represented', () => {
     expect(getDashboardLatestCaseUpdateTemplate(false, State.ORDER_MADE)).toBe(
       DashboardLatestUpdateTemplates.GENERAL_UPLOAD_AVAILABLE
     );
   });
 
-  it('returns upload-disabled template when upload feature is disabled', () => {
+  it('returns general upload disabled template when document upload is disabled', () => {
     const uploadEnabledSpy = jest
       .spyOn(documentUploadEnabled, 'isDocumentUploadEnabled')
       .mockReturnValue(false);
