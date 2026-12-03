@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 import { State } from '../../../main/app/case/definition';
+import * as documentUploadEnabled from '../../../main/functions/util/document-upload-enabled';
 import {
   DashboardLatestUpdateTemplates,
   getDashboardLatestCaseUpdateTemplate,
@@ -21,7 +22,21 @@ describe('getDashboardLatestCaseUpdateTemplate', () => {
 
   it('returns active template for non-closed states when user is not represented', () => {
     expect(getDashboardLatestCaseUpdateTemplate(false, State.ORDER_MADE)).toBe(
-      DashboardLatestUpdateTemplates.ACTIVE
+      DashboardLatestUpdateTemplates.GENERAL_UPLOAD
     );
+  });
+
+  it('returns upload-disabled template when upload feature is disabled', () => {
+    const uploadEnabledSpy = jest
+      .spyOn(documentUploadEnabled, 'isDocumentUploadEnabled')
+      .mockReturnValue(false);
+
+    try {
+      expect(getDashboardLatestCaseUpdateTemplate(false, State.ORDER_MADE)).toBe(
+        DashboardLatestUpdateTemplates.UPLOAD_DISABLED
+      );
+    } finally {
+      uploadEnabledSpy.mockRestore();
+    }
   });
 });

@@ -77,6 +77,11 @@ describe('Dashboard Route', () => {
     expect(res.render).toHaveBeenCalledWith(
       ViewNames.Dashboard,
       expect.objectContaining({
+        latestUpdate: expect.objectContaining({
+          uploadDisabled: expect.objectContaining({
+            heading: expect.any(String),
+          }),
+        }),
         userName: 'John Smith',
         caseNumber: '1234-5678-9012-3456',
         hasDivorceCase: true,
@@ -231,7 +236,7 @@ describe('Dashboard Route', () => {
     expect(res.render).toHaveBeenCalledWith(
       ViewNames.Dashboard,
       expect.objectContaining({
-        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.ACTIVE,
+        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD,
         hasDivorceCase: false,
         showPreviouslyUploaded: true,
       })
@@ -250,7 +255,7 @@ describe('Dashboard Route', () => {
     expect(res.render).toHaveBeenCalledWith(
       ViewNames.Dashboard,
       expect.objectContaining({
-        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.ACTIVE,
+        latestCaseUpdateTemplate: DashboardLatestUpdateTemplates.GENERAL_UPLOAD,
         showPreviouslyUploaded: true,
       })
     );

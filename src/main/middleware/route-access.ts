@@ -1,5 +1,6 @@
 import { State } from 'app/case/definition';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import { isDocumentUploadEnabled } from '../functions/util/document-upload-enabled';
 
 import { PublicRoutes, RouteNames } from '../constants';
 
@@ -47,10 +48,11 @@ function hasCaseNumberAndRole(req: Request): boolean {
 }
 
 function userCannotUploadDocuments(req: Request): boolean {
-  const isRepresented = req.session?.user?.isRepresented === true;
+  const generalUploadIsDisabled = !isDocumentUploadEnabled();
+  const userIsRepresented = req.session?.user?.isRepresented === true;
   const caseIsClosed = req.session.caseData?.state === State.CLOSE;
 
-  return isRepresented || caseIsClosed;
+  return generalUploadIsDisabled || userIsRepresented || caseIsClosed;
 }
 
 function isAccessingCaseLinkingRoutes(requestPath: string): boolean {
