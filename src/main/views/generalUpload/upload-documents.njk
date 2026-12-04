@@ -107,7 +107,7 @@
                        class="govuk-link govuk-link--no-visited-state govuk-!-margin-left-2"
                        data-remove-file="{{ file.id }}"
                        data-document-type="{{ documentType.value }}"
-                       aria-label="Remove {{ file.displayFilename }}">
+                       aria-label="Remove document {{ file.displayFilename }}">
                        Remove document
                     </a>
                   </li>
@@ -134,7 +134,7 @@
     </div>
 
     <div class="govuk-grid-column-one-third">
-      {{ gettingHelp(contactEmail) }}
+      {{ gettingHelp(contactEmail, common.contact) }}
     </div>
   </div>
 {% endblock %}
