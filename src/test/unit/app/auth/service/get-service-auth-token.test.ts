@@ -24,13 +24,18 @@ jest.useFakeTimers({ legacyFakeTimers: true });
 
 import axios, { AxiosStatic } from 'axios';
 
-import { getServiceAuthToken, initAuthToken } from '../../../../../main/app/auth/service/get-service-auth-token';
+import {
+  getServiceAuthToken,
+  initAuthToken,
+  stopAuthTokenRefresh,
+} from '../../../../../main/app/auth/service/get-service-auth-token';
 
 const mockedAxios = axios as unknown as jest.Mocked<AxiosStatic>;
 
 beforeEach(() => {
   jest.clearAllMocks();
   jest.clearAllTimers();
+  stopAuthTokenRefresh();
 });
 
 describe('initAuthToken', () => {
@@ -59,6 +64,39 @@ describe('initAuthToken', () => {
       'Failed to obtain service authorisation token',
       error
     );
+  });
+
+  test('Should clear previous refresh interval before setting a new one', async () => {
+    (mockedAxios.post as jest.Mock).mockResolvedValue({ data: 'token' });
+    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+
+    await initAuthToken();
+    await initAuthToken();
+
+    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
+
+    clearIntervalSpy.mockRestore();
+  });
+});
+
+describe('stopAuthTokenRefresh', () => {
+  test('Should do nothing when no interval is running', () => {
+    stopAuthTokenRefresh();
+
+    expect(() => stopAuthTokenRefresh()).not.toThrow();
+  });
+
+  test('Should clear interval and remain safe when called more than once', async () => {
+    (mockedAxios.post as jest.Mock).mockResolvedValue({ data: 'token' });
+    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+
+    await initAuthToken();
+    stopAuthTokenRefresh();
+    stopAuthTokenRefresh();
+
+    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
+
+    clearIntervalSpy.mockRestore();
   });
 });
 

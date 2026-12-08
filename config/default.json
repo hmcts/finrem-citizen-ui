@@ -56,7 +56,7 @@
   "session": {
     "cookieName": "finrem_session",
     "prefix": "finrem-session",
-    "store": "in-memory",
+    "store": "file",
     "ttlInSeconds": 5400
   },
   "use-ssl": false,

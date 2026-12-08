@@ -2,16 +2,22 @@ import { Logger } from '@hmcts/nodejs-logging';
 import config from 'config';
 import { RedisStore } from 'connect-redis';
 import type { Express } from 'express';
+import * as os from 'os';
+import * as path from 'path';
 import session = require('express-session');
+import FileStoreFactory from 'session-file-store';
 
 import { createRedisClient, type RedisClient } from '../redis/client';
 
 const logger = Logger.getLogger('session');
+const FileStore = FileStoreFactory(session);
+const DEV_FILE_STORE_PATH = path.join(os.tmpdir(), 'finrem-cui-sessions');
 
 export const SESSION_STORE_IN_MEMORY = 'in-memory';
+export const SESSION_STORE_FILE = 'file';
 export const SESSION_STORE_REDIS = 'redis';
 
-export type SessionStoreType = typeof SESSION_STORE_IN_MEMORY | typeof SESSION_STORE_REDIS;
+export type SessionStoreType = typeof SESSION_STORE_IN_MEMORY | typeof SESSION_STORE_FILE | typeof SESSION_STORE_REDIS;
 
 export function parseSessionSecret(raw: string): string | string[] {
   const trimmed = raw.trim();
@@ -40,11 +46,15 @@ export function parseSessionStore(raw: string): SessionStoreType {
     return SESSION_STORE_REDIS;
   }
 
+  if (normalized === SESSION_STORE_FILE || normalized === 'file-store' || normalized === 'tmp') {
+    return SESSION_STORE_FILE;
+  }
+
   if (normalized === SESSION_STORE_IN_MEMORY || normalized === 'memory' || normalized === 'inmemory') {
     return SESSION_STORE_IN_MEMORY;
   }
 
-  throw new Error(`Unsupported session.store "${raw}". Expected "in-memory" or "redis".`);
+  throw new Error(`Unsupported session.store "${raw}". Expected "in-memory", "file", or "redis".`);
 }
 
 export function getSessionStoreType(): SessionStoreType {
@@ -98,6 +108,28 @@ export class Session {
       }
 
       app.use(session(sessionOptions));
+      return;
+    }
+
+    if (storeType === SESSION_STORE_FILE) {
+      delete typedApp.locals.redisClient;
+
+      const store = new FileStore({
+        fallbackSessionFn: () => ({}),
+        logFn: () => undefined,
+        path: DEV_FILE_STORE_PATH,
+        retries: 0,
+        ttl: ttlInSeconds,
+      }) as session.Store;
+
+      logger.info(`Session configured with ${SESSION_STORE_FILE} store at ${DEV_FILE_STORE_PATH}`);
+
+      app.use(
+        session({
+          ...sessionOptions,
+          store,
+        })
+      );
       return;
     }
 
