@@ -671,7 +671,7 @@ describe('OIDCModule', () => {
     mockedOidc.fetchUserInfo.mockResolvedValue({
       sub: 'user-123',
       given_name: 'Lexi',
-    });
+    } as Awaited<ReturnType<typeof oidcClient.fetchUserInfo>>);
 
     module.enableFor(app as unknown as Express);
 
@@ -809,7 +809,7 @@ describe('OIDCModule', () => {
     mockedOidc.authorizationCodeGrant.mockResolvedValue(tokens);
     mockedOidc.fetchUserInfo.mockResolvedValue({
       sub: 'user-123',
-    });
+    } as Awaited<ReturnType<typeof oidcClient.fetchUserInfo>>);
 
     module.enableFor(app as unknown as Express);
 

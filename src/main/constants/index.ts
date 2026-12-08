@@ -3,6 +3,7 @@ export const PublicRoutes = {
   accessibilityStatement: '/accessibility-statement',
   basePath: '/',
   callbackUrl: '/oauth2/callback',
+  contactUs: '/contact-us',
   csrfError: '/csrf-error',
   config: '/config',
   cookies: '/cookies',
@@ -43,6 +44,7 @@ export const RouteNames = {
 
 export const ViewNames = {
   AccessibilityStatement: 'accessibility-statement/index',
+  ContactUs: 'contact-us/index',
   Cookies: 'cookies',
   Dashboard: 'dashboard',
   EnterCaseNumber: 'enter-case-number',
@@ -141,7 +143,7 @@ export const DOCUMENT_COMBINED_PDF_FORMATS: Record<string, string> = {
   'list-of-assets': 'SupportingFinancialDocuments',
   'loan-statement': 'SupportingFinancialDocuments',
   'car-insurance-loan-statement': 'SupportingFinancialDocuments',
-  'personal-selling-sight-statement': 'SupportingFinancialDocuments',
+  'personal-selling-site-statement': 'SupportingFinancialDocuments',
   'school-fees': 'SupportingFinancialDocuments',
   'self-assessment-tax-forms': 'SupportingFinancialDocuments',
   'universal-credit-statement': 'SupportingFinancialDocuments',
