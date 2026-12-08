@@ -4,8 +4,7 @@ import { LoggerInstance } from 'winston';
 
 import { getSystemUser } from '../../app/auth/user';
 import { getCaseApi } from '../../app/case/case-api';
-import { CASE_TYPE } from '../../app/case/case-type';
-import { CaseRole, CaseType, FinremCaseData } from '../../app/case/definition';
+import { CaseRole, FinremCaseData, YesOrNo } from '../../app/case/definition';
 import { UserDetails } from '../../app/controller/AppRequest';
 import { CaseUserNames, RouteNames } from '../../constants';
 
@@ -18,22 +17,14 @@ export function resolveHomeUrl(caseContext: UserCaseContext): string {
   return caseContext.caseNumber?.trim() ? RouteNames.dashboard : RouteNames.enterCaseNumber;
 }
 
-export async function fetchUserCaseContext(
-  user: UserDetails,
-  logger: LoggerInstance,
-): Promise<UserCaseContext> {
+export async function fetchUserCaseContext(user: UserDetails, logger: LoggerInstance): Promise<UserCaseContext> {
   const caseApi = getCaseApi(user, logger);
 
-  if (user.hasNFDCase === undefined) {
-    const nfdCaseId = await caseApi.getExistingUserCase(CaseType.NFD);
-    user.hasNFDCase = nfdCaseId !== undefined;
-  }
-  logger.info('User has NFD case registered: ', user.hasNFDCase);
-
-  const finremCaseId = await caseApi.getExistingUserCase(CASE_TYPE);
+  const finremCaseId = await caseApi.getExistingFRUserCase();
   logger.info('Financial Remedy caseId is: ', finremCaseId);
 
   if (finremCaseId?.trim()) {
+    await refreshUserNfdCaseFlag(user, logger);
     const systemUser = await getSystemUser();
     const caseworkerUserApi = getCaseApi(systemUser, logger);
     const caseData = await caseworkerUserApi.getCaseById(finremCaseId);
@@ -55,11 +46,13 @@ export async function hydrateUserSessionWithCaseContext(
     session.caseData = caseContext.caseData;
     user.caseRole = await fetchUserCaseRole(session, logger);
     session.caseUserName = resolveCaseUserName(session);
+    user.isRepresented = resolveIsUserRepresented(session);
   } else {
     delete session.caseNumber;
     delete session.caseData;
     delete user.caseRole;
     delete session.caseUserName;
+    delete user.isRepresented;
   }
 
   return caseContext;
@@ -75,6 +68,7 @@ export function resetCaseContext(session: SessionData): void {
   if (user) {
     delete user.caseRole;
     delete user.hasNFDCase;
+    delete user.isRepresented;
   }
 }
 
@@ -102,9 +96,7 @@ export async function loadCaseAndReloadSession(
     const caseData = await caseApi.getCaseById(caseId);
 
     logger.info(`Case ${caseId} successfully loaded from CCD`);
-
     req.session.caseData = caseData;
-
     return caseData;
   } catch (error) {
     logger.error(`Failed to load case ${caseId} from CCD:`, error);
@@ -154,6 +146,27 @@ export function resolveCaseUserName(session: SessionData): string | undefined {
 
     if (user.caseRole === CaseRole.RESPONDENT) {
       return session.caseData.respondentFlags?.partyName || CaseUserNames.RESPONDENT;
+    }
+  }
+  return undefined;
+}
+
+export async function refreshUserNfdCaseFlag(user: UserDetails, logger: LoggerInstance): Promise<void> {
+  const nfdCaseId = await getCaseApi(user, logger).getExistingNfdCase();
+  user.hasNFDCase = nfdCaseId !== undefined;
+}
+
+export function resolveIsUserRepresented(session: SessionData): boolean | undefined {
+  const user = session.user as UserDetails;
+  const caseData = session.caseData;
+
+  if (user.caseRole && caseData) {
+    if (user.caseRole === CaseRole.APPLICANT) {
+      return caseData.applicantRepresented === YesOrNo.YES || false;
+    }
+
+    if (user.caseRole === CaseRole.RESPONDENT) {
+      return caseData.respondentRepresented === YesOrNo.YES || false;
     }
   }
 
