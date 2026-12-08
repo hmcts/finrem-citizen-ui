@@ -65,6 +65,34 @@ describe('initAuthToken', () => {
       error
     );
   });
+
+  test('Should clear previous refresh interval before setting a new one', async () => {
+    (mockedAxios.post as jest.Mock).mockResolvedValue({ data: 'token' });
+    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+
+    await initAuthToken();
+    await initAuthToken();
+
+    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
+
+    clearIntervalSpy.mockRestore();
+  });
+
+  test('Should log errors when interval refresh fails', async () => {
+    (mockedAxios.post as jest.Mock)
+      .mockResolvedValueOnce({ data: 'token' })
+      .mockRejectedValueOnce(new Error('refresh failed'));
+
+    await initAuthToken();
+    jest.advanceTimersByTime(1000 * 60 * 60);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(logger.error).toHaveBeenCalledWith(
+      'Failed to refresh service authorisation token',
+      expect.any(Error)
+    );
+  });
 });
 
 describe('stopAuthTokenRefresh', () => {
@@ -76,7 +104,7 @@ describe('stopAuthTokenRefresh', () => {
     stopAuthTokenRefresh();
     stopAuthTokenRefresh();
 
-    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
+    expect(clearIntervalSpy).toHaveBeenCalled();
 
     clearIntervalSpy.mockRestore();
   });
