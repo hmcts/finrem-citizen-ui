@@ -42,12 +42,8 @@ export function parseSessionSecret(raw: string): string | string[] {
 export function parseSessionStore(raw: string): SessionStoreType {
   const normalized = raw.trim().toLowerCase().replace(/[\s_]+/g, '-');
 
-  if (normalized === SESSION_STORE_REDIS) {
-    return SESSION_STORE_REDIS;
-  }
-
-  if (normalized === SESSION_STORE_FILE || normalized === 'file-store' || normalized === 'tmp') {
-    return SESSION_STORE_FILE;
+  if ([SESSION_STORE_REDIS, SESSION_STORE_FILE].includes(normalized)) {
+    return normalized as SessionStoreType;
   }
 
   if (normalized === SESSION_STORE_IN_MEMORY || normalized === 'memory' || normalized === 'inmemory') {
@@ -124,12 +120,10 @@ export class Session {
 
       logger.info(`Session configured with ${SESSION_STORE_FILE} store at ${DEV_FILE_STORE_PATH}`);
 
-      app.use(
-        session({
-          ...sessionOptions,
-          store,
-        })
-      );
+      app.use(session({
+        ...sessionOptions,
+        store,
+      }));
       return;
     }
 

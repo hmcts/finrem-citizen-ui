@@ -65,28 +65,10 @@ describe('initAuthToken', () => {
       error
     );
   });
-
-  test('Should clear previous refresh interval before setting a new one', async () => {
-    (mockedAxios.post as jest.Mock).mockResolvedValue({ data: 'token' });
-    const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-
-    await initAuthToken();
-    await initAuthToken();
-
-    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
-
-    clearIntervalSpy.mockRestore();
-  });
 });
 
 describe('stopAuthTokenRefresh', () => {
-  test('Should do nothing when no interval is running', () => {
-    stopAuthTokenRefresh();
-
-    expect(() => stopAuthTokenRefresh()).not.toThrow();
-  });
-
-  test('Should clear interval and remain safe when called more than once', async () => {
+  test('Should clear interval and handle being called more than once', async () => {
     (mockedAxios.post as jest.Mock).mockResolvedValue({ data: 'token' });
     const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
 

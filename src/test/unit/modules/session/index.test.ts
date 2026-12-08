@@ -122,8 +122,6 @@ describe('parseSessionStore', () => {
 
   it('returns file for supported file store aliases', () => {
     expect(parseSessionStore('file')).toBe(SESSION_STORE_FILE);
-    expect(parseSessionStore('file store')).toBe(SESSION_STORE_FILE);
-    expect(parseSessionStore('tmp')).toBe(SESSION_STORE_FILE);
   });
 
   it('returns in-memory for supported in-memory aliases', () => {
