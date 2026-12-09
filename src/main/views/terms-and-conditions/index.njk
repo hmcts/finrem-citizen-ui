@@ -1,0 +1,86 @@
+{% extends "template.njk" %}
+
+{% set pageTitle = title %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-xl">{{ title }}</h1>
+
+      <p class="govuk-body">{{ intro }}</p>
+
+      <h2 class="govuk-heading-l">{{ professionalUsersHeading }}</h2>
+      <p class="govuk-body">{{ professionalUsersText }}</p>
+
+      <h2 class="govuk-heading-l">{{ whoWeAreHeading }}</h2>
+      <p class="govuk-body">{{ whoWeAreText }}</p>
+
+      <h2 class="govuk-heading-l">{{ informationProvidedHeading }}</h2>
+      <p class="govuk-body">{{ informationProvidedText }}</p>
+
+      <h2 class="govuk-heading-l">{{ sharingAndStoringDataHeading }}</h2>
+      <p class="govuk-body">{{ sharingAndStoringDataText }}</p>
+
+      <h2 class="govuk-heading-l">{{ lawsApplyingHeading }}</h2>
+      <p class="govuk-body">{{ lawsApplyingText }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in lawsApplyingItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-l">{{ responsibleUseHeading }}</h2>
+      {% for paragraph in responsibleUseParagraphs %}
+        <p class="govuk-body">{{ paragraph }}</p>
+      {% endfor %}
+      <ul class="govuk-list govuk-list--bullet">
+        {% for risk in responsibleUseRisks %}
+          <li>{{ risk }}</li>
+        {% endfor %}
+      </ul>
+      <p class="govuk-body">{{ responsibleUseFinalParagraph }}</p>
+
+      <h2 class="govuk-heading-l">{{ sensitiveInfoHeading }}</h2>
+      <p class="govuk-body">{{ sensitiveInfoIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in sensitiveInfoItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <p class="govuk-body">{{ sensitiveInfoOutro }}</p>
+
+      <h2 class="govuk-heading-l">{{ disclaimerHeading }}</h2>
+      <p class="govuk-body">{{ disclaimerIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in disclaimerGuaranteeItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ disclaimerLossIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in disclaimerLossItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ disclaimerForeseeableIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in disclaimerForeseeableItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ disclaimerLiabilityIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in disclaimerLiabilityItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ appRoutes.contactUs }}">{{ common.footerLinks.contactUs }}</a> {{ contactUsTextSuffix }}
+      </p>
+    </div>
+  </div>
+{% endblock %}

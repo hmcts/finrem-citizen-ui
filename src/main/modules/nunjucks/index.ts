@@ -69,6 +69,7 @@ export const addNunjucksLocals: express.RequestHandler = (req, res, next) => {
     cookies: RouteNames.cookies,
     accessibilityStatement: RouteNames.accessibilityStatement,
     contactUs: RouteNames.contactUs,
+    termsAndConditions: RouteNames.termsAndConditions,
   };
   res.locals.dynatrace = {
     enabled: dynatraceEnabled,
