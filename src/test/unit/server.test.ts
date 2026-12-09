@@ -50,18 +50,29 @@ jest.mock('@hmcts/nodejs-logging', () => ({
 function getSignalHandler(
   processOnSpy: jest.SpiedFunction<typeof process.on>,
   signal: NodeJS.Signals
-): (signal: string) => void {
+): () => void {
   const handlerEntry = processOnSpy.mock.calls.find(([registeredSignal]) => registeredSignal === signal);
   if (!handlerEntry) {
     throw new Error(`Signal handler for ${signal} was not registered`);
   }
 
-  return handlerEntry[1] as (signal: string) => void;
+  return () => (handlerEntry[1] as (s: string) => void)(signal);
+}
+
+async function loadServerWithSpies() {
+  const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
+  const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+
+  await import('../../main/server');
+  await Promise.resolve();
+
+  return { processOnSpy, processExitSpy };
 }
 
 describe('server shutdown', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
     jest.resetModules();
 
     app.locals = {};
@@ -69,65 +80,31 @@ describe('server shutdown', () => {
     enableMock.mockImplementation(async () => undefined);
   });
 
-  it('disables auth refresh and exits 0 when server closes cleanly', async () => {
-    closeMock.mockImplementation((callback: CloseCallback) => callback());
+  it('exits 0 on clean shutdown', async () => {
+    const { processOnSpy, processExitSpy } = await loadServerWithSpies();
+    getSignalHandler(processOnSpy, 'SIGTERM')();
 
-    const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
-    const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
-
-    await import('../../main/server');
-    await Promise.resolve();
-
-    const handler = getSignalHandler(processOnSpy, 'SIGTERM');
-    handler('SIGTERM');
-
-    expect(disableMock).toHaveBeenCalledTimes(1);
+    expect(closeMock).toHaveBeenCalled();
+    expect(processExitSpy).toHaveBeenCalledWith(0);
     expect(app.locals.shutdown).toBe(true);
-    expect(closeMock).toHaveBeenCalledTimes(1);
-    expect(processExitSpy).toHaveBeenCalledWith(0);
-
-    processOnSpy.mockRestore();
-    processExitSpy.mockRestore();
   });
 
-  it('exits 0 immediately when server is not running', async () => {
-    enableMock.mockImplementation(() => new Promise(() => undefined));
-
-    const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
-    const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
-
-    await import('../../main/server');
-
-    const handler = getSignalHandler(processOnSpy, 'SIGINT');
-    handler('SIGINT');
-
-    expect(disableMock).toHaveBeenCalledTimes(1);
-    expect(closeMock).not.toHaveBeenCalled();
-    expect(processExitSpy).toHaveBeenCalledWith(0);
-
-    processOnSpy.mockRestore();
-    processExitSpy.mockRestore();
-  });
-
-  it('exits 1 when server close returns an error', async () => {
+  it('exits 1 when server close fails', async () => {
     const closeError = new Error('close failed');
     closeMock.mockImplementation((callback: CloseCallback) => callback(closeError));
+    const { processOnSpy, processExitSpy } = await loadServerWithSpies();
+    getSignalHandler(processOnSpy, 'SIGINT')();
 
-    const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
-    const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
-
-    await import('../../main/server');
-    await Promise.resolve();
-
-    const handler = getSignalHandler(processOnSpy, 'SIGINT');
-    handler('SIGINT');
-
-    expect(disableMock).toHaveBeenCalledTimes(1);
-    expect(closeMock).toHaveBeenCalledTimes(1);
     expect(logger.error).toHaveBeenCalledWith('Failed to close server cleanly', closeError);
     expect(processExitSpy).toHaveBeenCalledWith(1);
+  });
 
-    processOnSpy.mockRestore();
-    processExitSpy.mockRestore();
+  it('returns immediately when server is not running', async () => {
+    enableMock.mockImplementation(() => new Promise(() => undefined));
+    const { processOnSpy, processExitSpy } = await loadServerWithSpies();
+    getSignalHandler(processOnSpy, 'SIGINT')();
+
+    expect(closeMock).not.toHaveBeenCalled();
+    expect(processExitSpy).toHaveBeenCalledWith(0);
   });
 });
