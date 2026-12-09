@@ -59,7 +59,7 @@ function getSignalHandler(
   return handlerEntry[1] as (signal: string) => void;
 }
 
-describe('server graceful shutdown', () => {
+describe('server shutdown', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.resetModules();
@@ -90,6 +90,25 @@ describe('server graceful shutdown', () => {
     processExitSpy.mockRestore();
   });
 
+  it('exits 0 immediately when server is not running', async () => {
+    enableMock.mockImplementation(() => new Promise(() => undefined));
+
+    const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
+    const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+
+    await import('../../main/server');
+
+    const handler = getSignalHandler(processOnSpy, 'SIGINT');
+    handler('SIGINT');
+
+    expect(disableMock).toHaveBeenCalledTimes(1);
+    expect(closeMock).not.toHaveBeenCalled();
+    expect(processExitSpy).toHaveBeenCalledWith(0);
+
+    processOnSpy.mockRestore();
+    processExitSpy.mockRestore();
+  });
+
   it('exits 1 when server close returns an error', async () => {
     const closeError = new Error('close failed');
     closeMock.mockImplementation((callback: CloseCallback) => callback(closeError));
@@ -107,25 +126,6 @@ describe('server graceful shutdown', () => {
     expect(closeMock).toHaveBeenCalledTimes(1);
     expect(logger.error).toHaveBeenCalledWith('Failed to close server cleanly', closeError);
     expect(processExitSpy).toHaveBeenCalledWith(1);
-
-    processOnSpy.mockRestore();
-    processExitSpy.mockRestore();
-  });
-
-  it('exits 0 immediately when server is not running', async () => {
-    enableMock.mockImplementation(() => new Promise(() => undefined));
-
-    const processOnSpy = jest.spyOn(process, 'on').mockImplementation(() => process);
-    const processExitSpy = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
-
-    await import('../../main/server');
-
-    const handler = getSignalHandler(processOnSpy, 'SIGINT');
-    handler('SIGINT');
-
-    expect(disableMock).toHaveBeenCalledTimes(1);
-    expect(closeMock).not.toHaveBeenCalled();
-    expect(processExitSpy).toHaveBeenCalledWith(0);
 
     processOnSpy.mockRestore();
     processExitSpy.mockRestore();

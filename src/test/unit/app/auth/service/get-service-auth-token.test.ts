@@ -78,7 +78,7 @@ describe('initAuthToken', () => {
     clearIntervalSpy.mockRestore();
   });
 
-  test('Should log errors when interval refresh fails', async () => {
+  test('Should log token retrieval errors when interval refresh fails', async () => {
     (mockedAxios.post as jest.Mock)
       .mockResolvedValueOnce({ data: 'token' })
       .mockRejectedValueOnce(new Error('refresh failed'));
@@ -89,7 +89,7 @@ describe('initAuthToken', () => {
     await Promise.resolve();
 
     expect(logger.error).toHaveBeenCalledWith(
-      'Failed to refresh service authorisation token',
+      'Failed to obtain service authorisation token',
       expect.any(Error)
     );
   });
