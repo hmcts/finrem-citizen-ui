@@ -80,7 +80,7 @@ describe('server shutdown', () => {
     enableMock.mockImplementation(async () => undefined);
   });
 
-  it('exits 0 on clean shutdown', async () => {
+  it('exits with 0 status code on clean shutdown', async () => {
     const { processOnSpy, processExitSpy } = await loadServerWithSpies();
     getSignalHandler(processOnSpy, 'SIGTERM')();
 
@@ -89,7 +89,7 @@ describe('server shutdown', () => {
     expect(app.locals.shutdown).toBe(true);
   });
 
-  it('exits 1 when server close fails', async () => {
+  it('exits with 1 status code when server close fails', async () => {
     const closeError = new Error('close failed');
     closeMock.mockImplementation((callback: CloseCallback) => callback(closeError));
     const { processOnSpy, processExitSpy } = await loadServerWithSpies();
