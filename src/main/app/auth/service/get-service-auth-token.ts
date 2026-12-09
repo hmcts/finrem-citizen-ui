@@ -8,7 +8,9 @@ const logger = Logger.getLogger('service-auth-token');
 let token: string;
 let refreshInterval: NodeJS.Timeout | undefined;
 
-export const getTokenFromApi = async (): Promise<void> => {
+export const getTokenFromApi = async (
+  errorMessage = 'Failed to obtain service authorisation token'
+): Promise<void> => {
   logger.info('Refreshing service auth token');
 
   const url: string = config.get('services.authProvider.url') + '/lease';
@@ -22,7 +24,7 @@ export const getTokenFromApi = async (): Promise<void> => {
     token = response.data;
     logger.info('Service authorisation token obtained successfully');
   } catch (error) {
-    logger.error('Failed to obtain service authorisation token', error);
+    logger.error(errorMessage, error);
     throw error;
   }
 };
@@ -36,9 +38,7 @@ export const initAuthToken = async (): Promise<void> => {
 
   refreshInterval = setInterval(
     () => {
-      getTokenFromApi().catch(error => {
-        logger.error('Failed to refresh service authorisation token', error);
-      });
+      getTokenFromApi('Failed to refresh service authorisation token').catch(() => undefined);
     },
     1000 * 60 * 60
   );
