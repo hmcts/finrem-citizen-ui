@@ -70,9 +70,9 @@ describe('document-type-selection', () => {
     it('should initialize from session data', () => {
       const hiddenInput = document.querySelector('[name="documentsJson"]') as HTMLInputElement;
       hiddenInput.value = JSON.stringify([{ id: 1, label: 'Payslips', value: 'payslips' }]);
-      
+
       initDocumentTypeSelection();
-      
+
       const list = document.querySelector('[data-document-types-list]') as HTMLElement;
       expect(list.innerHTML).toContain('Payslips');
     });
@@ -80,9 +80,9 @@ describe('document-type-selection', () => {
     it('should handle invalid JSON gracefully', () => {
       const hiddenInput = document.querySelector('[name="documentsJson"]') as HTMLInputElement;
       hiddenInput.value = 'invalid json';
-      
+
       initDocumentTypeSelection();
-      
+
       const noMessage = document.querySelector('[data-no-document-types]') as HTMLElement;
       expect(noMessage.style.display).toBe('block');
     });
@@ -160,6 +160,27 @@ describe('document-type-selection', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(autocomplete.value).toBe('');
+    });
+
+    it('should notify the autocomplete that the input was cleared after adding', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ documents: [TEST_DOCUMENT] }),
+      } as Response);
+
+      initDocumentTypeSelection();
+
+      const autocomplete = document.querySelector('#document-type') as HTMLInputElement;
+      autocomplete.value = 'test';
+
+      const inputValues: string[] = [];
+      autocomplete.addEventListener('input', () => inputValues.push(autocomplete.value));
+
+      selectDocumentType();
+      clickAddButton();
+      await flushPromises();
+
+      expect(inputValues).toEqual(['']);
     });
 
     it('should close autocomplete options after adding', async () => {
@@ -314,7 +335,7 @@ describe('document-type-selection', () => {
       initDocumentTypeSelection();
       const noMessage = document.querySelector('[data-no-document-types]') as HTMLElement;
       const list = document.querySelector('[data-document-types-list]') as HTMLElement;
-      
+
       expect(noMessage.style.display).toBe('block');
       expect(list.innerHTML).toBe('');
     });
