@@ -1,0 +1,137 @@
+{% extends "template.njk" %}
+
+{% set pageTitle = title %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-xl">{{ title }}</h1>
+
+      <p class="govuk-body">{{ intro }}</p>
+
+      <h2 class="govuk-heading-l">{{ whoManagesHeading }}</h2>
+      <p class="govuk-body">{{ whoManagesExecutiveAgency }}</p>
+      <p class="govuk-body">
+        {{ whoManagesDataController }}
+        <a class="govuk-link" href="{{ mojPersonalInformationCharterUrl }}" target="_blank" rel="noopener noreferrer">
+          {{ mojPersonalInformationCharterText }} {{ opensInNewTabText }}
+        </a>
+        {{ mojPersonalInformationCharterSuffix }}
+      </p>
+      <p class="govuk-body">{{ whoManagesPersonalData }}</p>
+      <p class="govuk-body">
+        {{ termsAndConditionsPrefix }}
+        <a class="govuk-link" href="{{ appRoutes.termsAndConditions }}">{{ common.footerLinks.termsAndConditions }}</a>.
+      </p>
+
+      <h2 class="govuk-heading-l">{{ whyCollectHeading }}</h2>
+      <p class="govuk-body">{{ whyCollectIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in whyCollectItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <p class="govuk-body">{{ whyCollectWorkforce }}</p>
+
+      <h2 class="govuk-heading-l">{{ personalDataHeading }}</h2>
+      <p class="govuk-body">{{ personalDataIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in personalDataItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-l">{{ usingDataHeading }}</h2>
+      {% for paragraph in usingDataParagraphs %}
+        <p class="govuk-body">{{ paragraph }}</p>
+      {% endfor %}
+      <p class="govuk-body">{{ cookiesIntroPrefix }} <a class="govuk-link" href="{{ appRoutes.cookies }}">cookies</a> {{ cookiesIntroSuffix }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in cookiesItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-l">{{ aiHeading }}</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in aiItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-l">{{ beforeSubmitHeading }}</h2>
+      <p class="govuk-body">{{ beforeSubmitText }}</p>
+
+      <h2 class="govuk-heading-l">{{ afterSubmitHeading }}</h2>
+      <p class="govuk-body">{{ afterSubmitText }}</p>
+
+      <h2 class="govuk-heading-l">{{ sharingDataHeading }}</h2>
+      {% for paragraph in sharingDataParagraphs %}
+        <p class="govuk-body">{{ paragraph }}</p>
+      {% endfor %}
+      <p class="govuk-body">
+        {{ sharingDataGoogleAnalyticsPrefix }}
+        <a class="govuk-link" href="{{ appRoutes.termsAndConditions }}">{{ common.footerLinks.termsAndConditions }}</a>{{ sharingDataGoogleAnalyticsSuffix }}
+      </p>
+
+      <h2 class="govuk-heading-l">{{ internationalTransfersHeading }}</h2>
+      <p class="govuk-body">{{ internationalTransfersText }}</p>
+
+      <h2 class="govuk-heading-l">{{ rightsHeading }}</h2>
+      <p class="govuk-body">{{ rightsIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in rightsItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ dataHeldIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>
+          <a class="govuk-link" href="{{ subjectAccessRequestUrl }}" target="_blank" rel="noopener noreferrer">
+            {{ subjectAccessRequestText }} {{ opensInNewTabText }}
+          </a>. {{ subjectAccessRequestSuffix }}
+        </li>
+        {% for item in dataHeldItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ moreInfoIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in moreInfoItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <p class="govuk-body">{{ dpoIntro }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in dpoItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-l">{{ complainHeading }}</h2>
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ complaintsProcedureUrl }}" target="_blank" rel="noopener noreferrer">
+          {{ complaintsProcedureText }} {{ opensInNewTabText }}
+        </a>
+        {{ complaintsProcedureSuffix }}
+      </p>
+      <ul class="govuk-list govuk-list--bullet">
+        {% for item in complainContactItems %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <p class="govuk-body">
+        {{ icoPrefix }}
+        <a class="govuk-link" href="{{ icoUrl }}" target="_blank" rel="noopener noreferrer">
+          {{ icoLinkText }} {{ opensInNewTabText }}
+        </a>
+        {{ icoSuffix }}
+      </p>
+
+      <p class="govuk-body govuk-!-margin-top-8"><strong>{{ lastUpdatedLabel }}</strong><br>{{ lastUpdatedDate }}</p>
+    </div>
+  </div>
+{% endblock %}
