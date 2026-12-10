@@ -15,7 +15,7 @@ const en = {
     'This service provides information to support your claim or application. We cannot give legal advice on individual cases. You should answer the questions in the service based on your circumstances and seek legal advice if you need it.',
   sharingAndStoringDataHeading: 'Sharing and storing data',
   sharingAndStoringDataText:
-    'Our privacy policy. Our cookie policy explains how this service uses and stores cookies.',
+    'See our privacy policy. Our cookie policy explains how this service uses and stores cookies.',
   lawsApplyingHeading: 'Laws applying to this service',
   lawsApplyingText:
     'Your use of this service and any dispute arising from its use will be governed by and construed in accordance with the laws of England and Wales, including but not limited to the:',
