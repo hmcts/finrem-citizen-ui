@@ -2,8 +2,9 @@ import { getLocalizedContent, LocalizedPageContent, SupportedLanguages } from '.
 
 const en = {
   title: 'Terms and conditions',
-  intro:
-    "By using this service you're agreeing to these terms of use. This includes the privacy policy.",
+  introPrefix: "By using this service you're agreeing to these terms of use. This includes the",
+  privacyPolicyLinkText: 'privacy policy',
+  introSuffix: '.',
   professionalUsersHeading: 'Terms and conditions for professional users',
   professionalUsersText:
     "If you are a professional user, you'll be asked to agree to the additional terms and conditions of the service after you create a MyHMCTS account.",
@@ -14,8 +15,8 @@ const en = {
   informationProvidedText:
     'This service provides information to support your claim or application. We cannot give legal advice on individual cases. You should answer the questions in the service based on your circumstances and seek legal advice if you need it.',
   sharingAndStoringDataHeading: 'Sharing and storing data',
-  sharingAndStoringDataText:
-    'Our privacy policy. Our cookie policy explains how this service uses and stores cookies.',
+  sharingAndStoringDataPrefix: 'Our',
+  sharingAndStoringDataSuffix: '. Our cookie policy explains how this service uses and stores cookies.',
   lawsApplyingHeading: 'Laws applying to this service',
   lawsApplyingText:
     'Your use of this service and any dispute arising from its use will be governed by and construed in accordance with the laws of England and Wales, including but not limited to the:',
@@ -49,8 +50,9 @@ const en = {
     'genetic data or biometric data',
     'health data',
   ],
-  sensitiveInfoOutro:
-    'you give us your consent to processing this information for the purpose of dealing with your application. For more information about how we collect and store your personal data, see the privacy policy.',
+  sensitiveInfoOutroPrefix:
+    'you give us your consent to processing this information for the purpose of dealing with your application. For more information about how we collect and store your personal data, see the',
+  sensitiveInfoOutroSuffix: '.',
   disclaimerHeading: 'Disclaimer',
   disclaimerIntro:
     "While we make every effort to keep information up to date, we don't provide any guarantees, conditions or warranties that it will be:",

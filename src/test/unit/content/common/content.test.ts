@@ -9,10 +9,12 @@ describe('common content', () => {
       generateCommonContent,
       content => {
         expect(content.footerLinks.accessibilityStatement).toBe('Accessibility statement');
+        expect(content.footerLinks.privacyPolicy).toBe('Privacy policy');
         expect(content.footerLinks.termsAndConditions).toBe('Terms and conditions');
       },
       content => {
         expect(content.footerLinks.accessibilityStatement).toBe('Datganiad Hygyrchedd');
+        expect(content.footerLinks.privacyPolicy).toBe('Polisi preifatrwydd');
         expect(content.footerLinks.termsAndConditions).toBe('Telerau ac amodau');
       }
     );

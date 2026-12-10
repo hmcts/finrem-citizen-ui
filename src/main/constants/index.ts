@@ -12,6 +12,7 @@ export const PublicRoutes = {
   info: '/info',
   login: '/login',
   logout: '/logout',
+  privacyPolicy: '/privacy-policy',
   termsAndConditions: '/terms-and-conditions',
   timedOut: '/timed-out',
 } as const;
@@ -52,6 +53,7 @@ export const ViewNames = {
   EnterAccessCode: 'enter-access-code',
   Error: 'error',
   NotFound: 'not-found',
+  PrivacyPolicy: 'privacy-policy/index',
   TaskListUploadDashboard: 'task-list-upload-dashboard',
   GeneralUploadBeforeYouStart: 'generalUpload/before-you-start',
   GeneralUploadConfidentiality: 'generalUpload/confidentiality',

@@ -122,6 +122,14 @@ describe('Public Endpoints (No Authentication Required)', () => {
     expect(res.text).toContain('Terms and conditions');
   });
 
+  test('GET /privacy-policy returns privacy policy page', async () => {
+    const res = await request(app).get(PublicRoutes.privacyPolicy);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/html/i);
+    expect(res.text).toContain('Privacy notice');
+  });
+
   test('GET /contact-us returns contact us page', async () => {
     const res = await request(app).get(PublicRoutes.contactUs);
 

@@ -7,7 +7,10 @@
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-xl">{{ title }}</h1>
 
-      <p class="govuk-body">{{ intro }}</p>
+      <p class="govuk-body">
+        {{ introPrefix }}
+        <a class="govuk-link" href="{{ appRoutes.privacyPolicy }}">{{ privacyPolicyLinkText }}</a>{{ introSuffix }}
+      </p>
 
       <h2 class="govuk-heading-l">{{ professionalUsersHeading }}</h2>
       <p class="govuk-body">{{ professionalUsersText }}</p>
@@ -19,7 +22,10 @@
       <p class="govuk-body">{{ informationProvidedText }}</p>
 
       <h2 class="govuk-heading-l">{{ sharingAndStoringDataHeading }}</h2>
-      <p class="govuk-body">{{ sharingAndStoringDataText }}</p>
+      <p class="govuk-body">
+        {{ sharingAndStoringDataPrefix }}
+        <a class="govuk-link" href="{{ appRoutes.privacyPolicy }}">{{ privacyPolicyLinkText }}</a>{{ sharingAndStoringDataSuffix }}
+      </p>
 
       <h2 class="govuk-heading-l">{{ lawsApplyingHeading }}</h2>
       <p class="govuk-body">{{ lawsApplyingText }}</p>
@@ -47,7 +53,10 @@
           <li>{{ item }}</li>
         {% endfor %}
       </ul>
-      <p class="govuk-body">{{ sensitiveInfoOutro }}</p>
+      <p class="govuk-body">
+        {{ sensitiveInfoOutroPrefix }}
+        <a class="govuk-link" href="{{ appRoutes.privacyPolicy }}">{{ privacyPolicyLinkText }}</a>{{ sensitiveInfoOutroSuffix }}
+      </p>
 
       <h2 class="govuk-heading-l">{{ disclaimerHeading }}</h2>
       <p class="govuk-body">{{ disclaimerIntro }}</p>
