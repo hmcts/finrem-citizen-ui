@@ -4,7 +4,6 @@ const en = {
   title: 'Terms and conditions',
   introPrefix: "By using this service you're agreeing to these terms of use. This includes the",
   privacyPolicyLinkText: 'privacy policy',
-  introSuffix: '.',
   professionalUsersHeading: 'Terms and conditions for professional users',
   professionalUsersText:
     "If you are a professional user, you'll be asked to agree to the additional terms and conditions of the service after you create a MyHMCTS account.",
@@ -52,7 +51,6 @@ const en = {
   ],
   sensitiveInfoOutroPrefix:
     'you give us your consent to processing this information for the purpose of dealing with your application. For more information about how we collect and store your personal data, see the',
-  sensitiveInfoOutroSuffix: '.',
   disclaimerHeading: 'Disclaimer',
   disclaimerIntro:
     "While we make every effort to keep information up to date, we don't provide any guarantees, conditions or warranties that it will be:",
