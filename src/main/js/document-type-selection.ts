@@ -102,7 +102,7 @@ class DocumentTypeSelectionManager {
       this.documentTypes = data.documents;
       this.selectedDocumentType = null;
       this.dispatchDocumentTypesChanged();
-      
+
       this.clearAutocompleteInput();
       this.updateHiddenInput();
       this.render();
@@ -115,6 +115,7 @@ class DocumentTypeSelectionManager {
     const autocompleteInput = document.querySelector(DocumentTypeSelectionManager.SELECTORS.AUTOCOMPLETE_INPUT) as HTMLInputElement;
     if (autocompleteInput) {
       autocompleteInput.value = '';
+      autocompleteInput.dispatchEvent(new Event('input', { bubbles: true }));
       const closeEvent = new Event('autocomplete:close', { bubbles: true });
       autocompleteInput.dispatchEvent(closeEvent);
       autocompleteInput.blur();
@@ -160,7 +161,7 @@ class DocumentTypeSelectionManager {
     }
 
     this.noDocumentTypesMessage.style.display = 'none';
-    
+
     const listHtml = this.documentTypes.map((doc, index) => `
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__value">
