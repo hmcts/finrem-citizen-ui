@@ -17,6 +17,14 @@ jest.mock('connect-redis', () => {
   return { RedisStore: MockRedisStore };
 });
 
+const mockFileStoreConstructor = jest.fn().mockImplementation(() => ({
+  get: jest.fn(),
+  set: jest.fn(),
+  destroy: jest.fn(),
+}));
+
+jest.mock('session-file-store', () => jest.fn(() => mockFileStoreConstructor));
+
 const redisOnMock = jest.fn();
 const redisQuitMock = jest.fn();
 
@@ -49,6 +57,7 @@ import {
   parseSessionSecret,
   parseSessionStore,
   Session,
+  SESSION_STORE_FILE,
   SESSION_STORE_IN_MEMORY,
   SESSION_STORE_REDIS,
 } from '../../../../main/modules/session/index';
@@ -111,6 +120,10 @@ describe('parseSessionStore', () => {
     expect(parseSessionStore('redis')).toBe(SESSION_STORE_REDIS);
   });
 
+  it('returns file for supported file store aliases', () => {
+    expect(parseSessionStore('file')).toBe(SESSION_STORE_FILE);
+  });
+
   it('returns in-memory for supported in-memory aliases', () => {
     expect(parseSessionStore('in-memory')).toBe(SESSION_STORE_IN_MEMORY);
     expect(parseSessionStore('In Memory')).toBe(SESSION_STORE_IN_MEMORY);
@@ -120,7 +133,7 @@ describe('parseSessionStore', () => {
 
   it('throws for unsupported session store values', () => {
     expect(() => parseSessionStore('database')).toThrow(
-      'Unsupported session.store "database". Expected "in-memory" or "redis".'
+      'Unsupported session.store "database". Expected "in-memory", "file", or "redis".'
     );
   });
 });
@@ -129,6 +142,36 @@ describe('Session.enableFor', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockConfig();
+  });
+
+  it('configures session with file store when selected outside test environment', () => {
+    const originalEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    mockConfig({ 'session.store': SESSION_STORE_FILE });
+
+    const session = new Session();
+    const app = express();
+
+    session.enableFor(app);
+
+    expect(redisModule.Redis).not.toHaveBeenCalled();
+    expect(mockFileStoreConstructor).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fallbackSessionFn: expect.any(Function),
+        logFn: expect.any(Function),
+        path: expect.stringContaining('finrem-cui-sessions'),
+        retries: 0,
+        ttl: 3600,
+      })
+    );
+
+    expect(mockSessionMiddleware).toHaveBeenCalledWith(
+      expect.objectContaining({
+        store: expect.anything(),
+      })
+    );
+
+    process.env.NODE_ENV = originalEnv;
   });
 
   it('configures session with in-memory store in test environment even when redis is configured', () => {
