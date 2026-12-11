@@ -106,11 +106,13 @@ describe('buildFeedbackSurveyUrl', () => {
     expect(res.locals.appRoutes.cookies).toBe('/cookies');
     expect(res.locals.appRoutes.accessibilityStatement).toBe('/accessibility-statement');
     expect(res.locals.appRoutes.contactUs).toBe('/contact-us');
+    expect(res.locals.appRoutes.termsAndConditions).toBe('/terms-and-conditions');
     expect(res.locals.common).toEqual(
       expect.objectContaining({
         footerLinks: expect.objectContaining({
           accessibilityStatement: expect.any(String),
           contactUs: expect.any(String),
+          termsAndConditions: expect.any(String),
         })
       })
     );
