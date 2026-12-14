@@ -1,3 +1,4 @@
+
 #!groovy
 
 properties([
@@ -40,7 +41,8 @@ def secrets = [
 ]
 
 static LinkedHashMap<String, Object> secret(String secretName, String envVar) {
-  [ $class: 'AzureKeyVaultSecret',
+  [
+    $class: 'AzureKeyVaultSecret',
     secretType: 'Secret',
     name: secretName,
     version: '',
@@ -50,41 +52,156 @@ static LinkedHashMap<String, Object> secret(String secretName, String envVar) {
 
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
 
+// Dedicated browser execution helper
+def runBrowserStage = { String browserName, String yarnScript ->
+
+  return {
+    stage("Functional Playwright tests - ${browserName.capitalize()}") {
+
+      def outputDir = "test-results-${browserName}"
+      def reportDir = "playwright-report-${browserName}"
+
+      try {
+
+        withEnv([
+          "TEST_RESULTS_DIR=${outputDir}",
+          "PLAYWRIGHT_HTML_REPORT_DIR=${reportDir}"
+        ]) {
+          yarnBuilder.yarn(yarnScript)
+        }
+
+      } catch (Exception e) {
+
+        unstable(
+          message: "Playwright tests failed for ${browserName}: ${e}"
+        )
+
+      } finally {
+
+        junit(
+          testResults: "${outputDir}/functional-test-result.xml",
+          allowEmptyResults: true
+        )
+
+        publishHTML([
+          allowMissing: true,
+          alwaysLinkToLastBuild: true,
+          keepAll: true,
+          reportDir: reportDir,
+          reportFiles: 'index.html',
+          reportName: "FunctionalTestReport-${browserName}"
+        ])
+
+        archiveArtifacts(
+          artifacts: "${outputDir}/**/*,${reportDir}/**/*",
+          allowEmptyArchive: true
+        )
+      }
+    }
+  }
+}
+
 withNightlyPipeline(type, product, component) {
-  // test:coverage executes unit + route tests via jest.config roots.
+
+  // Existing unit tests, coverage, lint and API tests
   env.UNIT_TESTS_COMMAND = "yarn test:coverage && yarn lint && yarn test:api"
+
   env.RUNNING_ENV = "aat"
   env.TEST_URL = params.URL_TO_TEST
   env.CCD_URL = ccdDataStoreApiUrl
+
   loadVaultSecrets(secrets)
 
   // TODO: Enable and implement when these tests are planned and written
-  //  For reference see: nfdiv-frontend application
-  //enableCrossBrowserTest()
-  //enablePerformanceTest()
-  //enableMutationTest()
+  // enableCrossBrowserTest()
+  // enablePerformanceTest()
+  // enableMutationTest()
 
+  // Application build
   afterSuccess('build') {
     yarnBuilder.yarn('build')
   }
 
+  // Dedicated Playwright browser execution
   before('fullFunctionalTest') {
+
     sh 'rm -rf smoke-output functional-output a11y-output'
-    yarnBuilder.yarn('playwright install --with-deps chromium')
+
+    stage('Set up Playwright') {
+
+      // Install Playwright-managed browser binaries
+      yarnBuilder.yarn('playwright install --with-deps chromium firefox webkit')
+
+      // Install branded Chrome and Edge if not already provided by the agent
+      yarnBuilder.yarn('playwright install chrome msedge')
+    }
+
+    def allStages = [
+
+      'chromium': [
+        'Chromium Tests': runBrowserStage(
+          'chromium',
+          'test:functional-chromium'
+        )
+      ],
+
+      'chrome': [
+        'Chrome Tests': runBrowserStage(
+          'chrome',
+          'test:functional-chrome'
+        )
+      ],
+
+      'firefox': [
+        'Firefox Tests': runBrowserStage(
+          'firefox',
+          'test:functional-firefox'
+        )
+      ],
+
+      'webkit': [
+        'WebKit Tests': runBrowserStage(
+          'webkit',
+          'test:functional-webkit'
+        )
+      ],
+
+      'msedge': [
+        'Edge Tests': runBrowserStage(
+          'edge',
+          'test:functional-edge'
+        )
+      ]
+    ]
+
+    def stagesToRun = [:]
+
+    if (params.BROWSER_TO_RUN == 'all') {
+
+      allStages.each { browser, stageMap ->
+        stagesToRun.putAll(stageMap)
+      }
+
+    } else if (allStages.containsKey(params.BROWSER_TO_RUN)) {
+
+      stagesToRun.putAll(allStages[params.BROWSER_TO_RUN])
+
+    } else {
+
+      error("Unsupported browser selection: ${params.BROWSER_TO_RUN}")
+
+    }
+
+    parallel(stagesToRun)
   }
 
+  // Fortify scanning
   enableFortifyScan()
-
-  enableFullFunctionalTest(200)
-
-  afterAlways('fullFunctionalTest') {
-    junit testResults: 'functional-output/functional-test-result.xml', allowEmptyResults: true
-    archiveArtifacts artifacts: 'functional-output/**', allowEmptyArchive: true
-  }
 
   afterAlways('fortify-scan') {
     archiveArtifacts artifacts: '**/Fortify Scan/**/*', allowEmptyArchive: true
   }
 
+  // Slack notifications
   enableSlackNotifications('#finrem-dev')
 }
