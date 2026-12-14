@@ -2,9 +2,8 @@
 import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 import dotenv from 'dotenv';
 
-// Import HMCTS common configs
+// Import HMCTS common config
 const { CommonConfig } = await import('@hmcts/playwright-common/dist/config/common.config.js');
-const { ProjectsConfig } = await import('@hmcts/playwright-common/dist/config/projects.config.js');
 
 dotenv.config({ quiet: true });
 
