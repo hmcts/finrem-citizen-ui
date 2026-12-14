@@ -1,6 +1,4 @@
-
 #!groovy
-
 properties([
   pipelineTriggers([cron('TZ=Europe/London\n00 17 * * 1-5')]),
   parameters([
