@@ -4613,6 +4613,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/nunjucks@npm:3.2.6":
+  version: 3.2.6
+  resolution: "@types/nunjucks@npm:3.2.6"
+  checksum: 10/6b77fd2e5e3a63f82149779ae83e6ade7f70779c63b9bdab9fdd52c388db4b442c8b5993f62917a9564fc5e5690784ea5558513c629bee5b8cf6b8e6d8eeac38
+  languageName: node
+  linkType: hard
+
 "@types/pg-pool@npm:2.0.7":
   version: 2.0.7
   resolution: "@types/pg-pool@npm:2.0.7"
@@ -7625,6 +7632,7 @@ __metadata:
     "@types/lodash": "npm:4.17.24"
     "@types/multer": "npm:^2.1.0"
     "@types/node": "npm:^24.0.0"
+    "@types/nunjucks": "npm:3.2.6"
     "@types/proper-lockfile": "npm:^4.1.4"
     "@types/supertest": "npm:^7.0.0"
     "@typescript-eslint/eslint-plugin": "npm:^8.53.1"
