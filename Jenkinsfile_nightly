@@ -1,4 +1,5 @@
 #!groovy
+
 properties([
   pipelineTriggers([cron('TZ=Europe/London\n00 17 * * 1-5')]),
   parameters([
@@ -26,13 +27,16 @@ def secrets = [
   'finrem-${env}': [
     secret("finrem-citizen-s2s-client-secret", "SERVICE_AUTH_SECRET"),
     secret("finrem-citizen-ui-idam-client-secret", "FINREM_CITIZEN_UI_IDAM_CLIENT_SECRET"),
-    // Caseworker credentials for case creation
+
+    // Caseworker credentials
     secret("fr-caseworker-username", "USERNAME_CASEWORKER"),
     secret("fr-caseworker-password", "PASSWORD_CASEWORKER"),
-    // Solicitor credentials for case submission
+
+    // Solicitor credentials
     secret("playwright-solicitor-username", "PLAYWRIGHT_SOLICITOR_USERNAME"),
     secret("playwright-solicitor-password", "PLAYWRIGHT_SOLICITOR_PSWD"),
-    // System user for citizen case lookup
+
+    // System user credentials
     secret("finrem-system-update-username", "IDAM_SYSTEM_USERNAME"),
     secret("finrem-system-update-password", "IDAM_SYSTEM_PASSWORD")
   ]
@@ -50,7 +54,7 @@ static LinkedHashMap<String, Object> secret(String secretName, String envVar) {
 
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
 
-// Dedicated browser execution helper
+// Browser execution helper
 def runBrowserStage = { String browserName, String yarnScript ->
 
   return {
@@ -61,6 +65,8 @@ def runBrowserStage = { String browserName, String yarnScript ->
 
       try {
 
+        echo "Starting Playwright tests for ${browserName}"
+
         withEnv([
           "TEST_RESULTS_DIR=${outputDir}",
           "PLAYWRIGHT_HTML_REPORT_DIR=${reportDir}"
@@ -70,17 +76,19 @@ def runBrowserStage = { String browserName, String yarnScript ->
 
       } catch (Exception e) {
 
-        unstable(
-          message: "Playwright tests failed for ${browserName}: ${e}"
-        )
+        echo "Playwright tests failed for ${browserName}: ${e}"
+
+        currentBuild.result = 'UNSTABLE'
 
       } finally {
 
+        // Publish JUnit results independently
         junit(
           testResults: "${outputDir}/functional-test-result.xml",
           allowEmptyResults: true
         )
 
+        // Publish browser-specific HTML report
         publishHTML([
           allowMissing: true,
           alwaysLinkToLastBuild: true,
@@ -90,6 +98,7 @@ def runBrowserStage = { String browserName, String yarnScript ->
           reportName: "FunctionalTestReport-${browserName}"
         ])
 
+        // Archive browser-specific test results and reports
         archiveArtifacts(
           artifacts: "${outputDir}/**/*,${reportDir}/**/*",
           allowEmptyArchive: true
@@ -104,36 +113,40 @@ withNightlyPipeline(type, product, component) {
   // Existing unit tests, coverage, lint and API tests
   env.UNIT_TESTS_COMMAND = "yarn test:coverage && yarn lint && yarn test:api"
 
+  // Existing environment configuration
   env.RUNNING_ENV = "aat"
   env.TEST_URL = params.URL_TO_TEST
   env.CCD_URL = ccdDataStoreApiUrl
 
+  // Load existing secrets
   loadVaultSecrets(secrets)
 
-  // TODO: Enable and implement when these tests are planned and written
+  // TODO: Enable when these tests are implemented
   // enableCrossBrowserTest()
   // enablePerformanceTest()
   // enableMutationTest()
 
-  // Application build
+  // Build application and execute browser tests
   afterSuccess('build') {
+
     yarnBuilder.yarn('build')
-  }
 
-  // Dedicated Playwright browser execution
-  before('fullFunctionalTest') {
+    // Clean previous test outputs
+    sh 'rm -rf smoke-output functional-output a11y-output test-results-* playwright-report-*'
 
-    sh 'rm -rf smoke-output functional-output a11y-output'
-
+    // Install Playwright browsers
     stage('Set up Playwright') {
 
-      // Install Playwright-managed browser binaries
+      echo 'Installing Playwright browsers'
+
+      // Playwright-managed browser binaries
       yarnBuilder.yarn('playwright install --with-deps chromium firefox webkit')
 
-      // Install branded Chrome and Edge if not already provided by the agent
+      // Branded Chrome and Microsoft Edge
       yarnBuilder.yarn('playwright install chrome msedge')
     }
 
+    // Browser stage definitions
     def allStages = [
 
       'chromium': [
@@ -172,6 +185,7 @@ withNightlyPipeline(type, product, component) {
       ]
     ]
 
+    // Select browser stages
     def stagesToRun = [:]
 
     if (params.BROWSER_TO_RUN == 'all') {
@@ -190,6 +204,9 @@ withNightlyPipeline(type, product, component) {
 
     }
 
+    echo "Selected browsers: ${stagesToRun.keySet()}"
+
+    // Run selected browsers in parallel
     parallel(stagesToRun)
   }
 
@@ -197,7 +214,10 @@ withNightlyPipeline(type, product, component) {
   enableFortifyScan()
 
   afterAlways('fortify-scan') {
-    archiveArtifacts artifacts: '**/Fortify Scan/**/*', allowEmptyArchive: true
+    archiveArtifacts(
+      artifacts: '**/Fortify Scan/**/*',
+      allowEmptyArchive: true
+    )
   }
 
   // Slack notifications
