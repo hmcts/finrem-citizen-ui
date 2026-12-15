@@ -145,6 +145,19 @@ describe('routeAccessMiddleware', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
+    it('allows represented users to access previously uploaded documents route', () => {
+      const req = makeReq(RouteNames.previouslyUploadedDocuments, {
+        user: { caseRole: CaseRole.APPLICANT, isRepresented: true },
+        caseNumber: '1234567890123456',
+      });
+      const res = makeRes();
+
+      routeAccessMiddleware(req, res, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
     it('redirects users on closed cases away from upload journey root', () => {
       const req = makeReq(RouteNames.uploadJourney, {
         user: { caseRole: CaseRole.APPLICANT, isRepresented: false },
