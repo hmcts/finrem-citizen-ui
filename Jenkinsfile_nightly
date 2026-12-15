@@ -131,6 +131,16 @@ withNightlyPipeline(type, product, component) {
 
     yarnBuilder.yarn('build')
 
+    // Fortify scanning
+    enableFortifyScan()
+
+    afterAlways('fortify-scan') {
+      archiveArtifacts(
+        artifacts: '**/Fortify Scan/**/*',
+        allowEmptyArchive: true
+      )
+    }
+
     // Clean previous test outputs
     sh 'rm -rf smoke-output functional-output a11y-output test-results-* playwright-report-*'
 
@@ -208,16 +218,6 @@ withNightlyPipeline(type, product, component) {
 
     // Run selected browsers in parallel
     parallel(stagesToRun)
-  }
-
-  // Fortify scanning
-  enableFortifyScan()
-
-  afterAlways('fortify-scan') {
-    archiveArtifacts(
-      artifacts: '**/Fortify Scan/**/*',
-      allowEmptyArchive: true
-    )
   }
 
   // Slack notifications
