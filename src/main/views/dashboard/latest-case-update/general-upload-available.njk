@@ -1,0 +1,19 @@
+<p class="govuk-body">
+  {{ latestUpdate.generalUploadAvailable.intro }}
+</p>
+
+<p class="govuk-body">
+  {{ latestUpdate.generalUploadAvailable.instructions }}
+</p>
+
+<div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">Warning</span>
+    {{ latestUpdate.generalUploadAvailable.warning }}
+  </strong>
+</div>
+
+<a href="/upload/before-you-start" role="button" draggable="false" class="govuk-button" data-module="govuk-button">
+  {{ latestUpdate.generalUploadAvailable.cta }}
+</a>

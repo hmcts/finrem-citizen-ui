@@ -61,6 +61,10 @@
     "redisPrefix": "RATE_LIMIT_REDIS_PREFIX"
   },
   "documentUpload": {
+    "enabled": {
+      "__name": "DOCUMENT_UPLOAD_ENABLED",
+      "__format": "boolean"
+    },
     "combiningEnabled": {
       "__name": "DOCUMENT_COMBINING_ENABLED",
       "__format": "boolean"

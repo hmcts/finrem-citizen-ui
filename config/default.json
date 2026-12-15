@@ -73,6 +73,7 @@
     "redisPrefix": "finrem-rate-limit:"
   },
   "documentUpload": {
+    "enabled": true,
     "combiningEnabled": false,
     "timeoutMs": 120000
   }
