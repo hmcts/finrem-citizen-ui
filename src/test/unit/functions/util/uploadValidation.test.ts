@@ -592,6 +592,7 @@ describe('uploadValidation', () => {
           originalname: `password_protected.${extension}`,
           mimetype,
           buffer: createOfficeFileBuffer(true),
+          size: 1024,
         } as Express.Multer.File,
       ];
 
