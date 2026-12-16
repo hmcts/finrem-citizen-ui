@@ -3,7 +3,7 @@ import { expect, Locator, Page } from '@playwright/test';
 import { BasePage } from './basePage.page';
 
 const URL_PATTERNS = {
-  PREVIOUSLY_UPLOADED: /\/upload\/previously-uploaded-documents(?:\?.*)?$/,
+  PREVIOUSLY_UPLOADED: /\/previously-uploaded-documents(?:\?.*)?$/,
   DASHBOARD: /\/dashboard(?:\?.*)?$/,
 };
 
