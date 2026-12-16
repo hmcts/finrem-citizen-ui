@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 
 import { CaseRole, State } from '../../../main/app/case/definition';
 import { RouteNames } from '../../../main/constants';
+import * as documentUploadEnabled from '../../../main/functions/util/document-upload-enabled';
 import { routeAccessMiddleware } from '../../../main/middleware/route-access';
 
 function makeReq(
@@ -31,6 +32,8 @@ describe('routeAccessMiddleware', () => {
   let next: NextFunction;
 
   beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.spyOn(documentUploadEnabled, 'isDocumentUploadEnabled').mockReturnValue(true);
     next = jest.fn();
   });
 
@@ -101,6 +104,21 @@ describe('routeAccessMiddleware', () => {
       expect(res.redirect).not.toHaveBeenCalled();
     });
 
+    it('redirects users away from upload journey routes when document uploads are disabled', () => {
+      jest.spyOn(documentUploadEnabled, 'isDocumentUploadEnabled').mockReturnValue(false);
+
+      const req = makeReq(`${RouteNames.uploadJourney}/before-you-start`, {
+        user: { caseRole: CaseRole.APPLICANT, isRepresented: false },
+        caseNumber: '1234567890123456',
+      });
+      const res = makeRes();
+
+      routeAccessMiddleware(req, res, next);
+
+      expect(res.redirect).toHaveBeenCalledWith(RouteNames.dashboard);
+      expect(next).not.toHaveBeenCalled();
+    });
+
     it('redirects represented users away from upload journey root', () => {
       const req = makeReq(RouteNames.uploadJourney, {
         user: { caseRole: CaseRole.APPLICANT, isRepresented: true },
@@ -125,6 +143,19 @@ describe('routeAccessMiddleware', () => {
 
       expect(res.redirect).toHaveBeenCalledWith(RouteNames.dashboard);
       expect(next).not.toHaveBeenCalled();
+    });
+
+    it('allows represented users to access previously uploaded documents route', () => {
+      const req = makeReq(RouteNames.previouslyUploadedDocuments, {
+        user: { caseRole: CaseRole.APPLICANT, isRepresented: true },
+        caseNumber: '1234567890123456',
+      });
+      const res = makeRes();
+
+      routeAccessMiddleware(req, res, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(res.redirect).not.toHaveBeenCalled();
     });
 
     it('redirects users on closed cases away from upload journey root', () => {

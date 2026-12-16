@@ -26,14 +26,14 @@
 
       {% if latestCaseUpdateTemplate %}
         <div class="finrem-dashboard-panel">
-          {% include "./partials/dashboard/latest-case-update/" + latestCaseUpdateTemplate + ".njk" %}
+          {% include "./dashboard/latest-case-update/" + latestCaseUpdateTemplate + ".njk" %}
         </div>
       {% endif %}
 
       <br>
       {% if showPreviouslyUploaded %}
         <p class="govuk-body">
-          <a href="/upload/previously-uploaded-documents" class="govuk-link">View previously uploaded documents</a>
+          <a href="/previously-uploaded-documents" class="govuk-link">View previously uploaded documents</a>
         </p>
       {% endif %}
     </div>

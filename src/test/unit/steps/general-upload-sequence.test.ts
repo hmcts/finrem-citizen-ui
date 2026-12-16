@@ -2,15 +2,6 @@ import { UploadStepNames } from '../../../main/constants';
 import { uploadSteps } from '../../../main/steps/general-upload-sequence';
 
 describe('General Upload Configuration', () => {
-  describe(UploadStepNames.PUD, () => {
-    it('should have correct configuration', () => {
-      const step = uploadSteps[UploadStepNames.PUD];
-      expect(step.template).toBe('generalUpload/previously-uploaded-documents');
-      expect(step.next!()).toBeNull();
-      expect(step.previous!()).toBe('dashboard');
-      expect(step.validate).toBeUndefined();
-    });
-  });
   describe(UploadStepNames.BeforeYouStart, () => {
     it('should have correct configuration', () => {
       const step = uploadSteps[UploadStepNames.BeforeYouStart];
@@ -20,16 +11,6 @@ describe('General Upload Configuration', () => {
       expect(step.validate).toBeUndefined();
     });
   });
-  describe(UploadStepNames.PUD, () => {
-    it('should have correct configuration', () => {
-      const step = uploadSteps[UploadStepNames.PUD];
-      expect(step.template).toBe('generalUpload/previously-uploaded-documents');
-      expect(step.next!()).toBeNull();
-      expect(step.previous!()).toBe('dashboard');
-      expect(step.validate).toBeUndefined();
-    });
-  });
-
   describe(UploadStepNames.Confidentiality, () => {
     it('should have correct configuration', () => {
       const step = uploadSteps[UploadStepNames.Confidentiality];

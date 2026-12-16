@@ -104,7 +104,7 @@ describe('General Upload Routes', () => {
     );
     expect(mockGet).toHaveBeenCalledWith(RouteNames.uploadJourney, expect.any(Function), expect.any(Function));
     expect(mockGet).toHaveBeenCalledWith(
-      `${RouteNames.uploadJourney}/previously-uploaded-documents`,
+      RouteNames.previouslyUploadedDocuments,
       expect.any(Function),
       expect.any(Function)
     );
@@ -1743,7 +1743,7 @@ describe('General Upload Routes', () => {
     });
   });
 
-  describe('GET /upload/previously-uploaded-documents', () => {
+  describe('GET /previously-uploaded-documents', () => {
     it('should render all previously uploaded documents from all CUI party collections in descending order of upload timestamp', async () => {
       const mockResponse = {
         case_details: {
@@ -1832,7 +1832,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -1934,7 +1934,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -2007,7 +2007,7 @@ describe('General Upload Routes', () => {
 
         const handler = getRegisteredHandler(
           mockGet,
-          `${RouteNames.uploadJourney}/previously-uploaded-documents`
+          RouteNames.previouslyUploadedDocuments
         );
 
         const mockReq = {
@@ -2048,7 +2048,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -2076,7 +2076,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -2118,7 +2118,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -2173,7 +2173,7 @@ describe('General Upload Routes', () => {
 
       const handler = getRegisteredHandler(
         mockGet,
-        `${RouteNames.uploadJourney}/previously-uploaded-documents`
+        RouteNames.previouslyUploadedDocuments
       );
 
       const mockReq = {
@@ -2241,7 +2241,7 @@ describe('General Upload Routes', () => {
 
         const handler = getRegisteredHandler(
           mockGet,
-          `${RouteNames.uploadJourney}/previously-uploaded-documents`
+          RouteNames.previouslyUploadedDocuments
         );
 
         const mockReq = {
