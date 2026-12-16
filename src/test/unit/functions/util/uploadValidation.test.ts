@@ -63,20 +63,6 @@ describe('uploadValidation', () => {
     return Buffer.concat([createZipBufferWithCentralDirectory(encrypted), markers]);
   }
 
-  function createMulterFile(params: {
-    originalname: string;
-    mimetype: string;
-    buffer: Buffer;
-    size?: number;
-  }): Express.Multer.File {
-    return {
-      originalname: params.originalname,
-      size: params.size ?? 1024,
-      mimetype: params.mimetype,
-      buffer: params.buffer,
-    } as Express.Multer.File;
-  }
-
   describe('FILE_VALIDATION_ERRORS', () => {
     it('should have all required error messages', () => {
       expect(FILE_VALIDATION_ERRORS.INVALID_TYPE).toBe('Your file must be in jpg, png, pdf, docx, or xlsx format');
@@ -602,12 +588,13 @@ describe('uploadValidation', () => {
       },
     ])('should return PASSWORD_PROTECTED error for encrypted $extension files', async ({ extension, mimetype }) => {
       const files = [
-        createMulterFile({
-          originalname: `password-protected.${extension}`,
+        {
+          originalname: `password_protected.${extension}`,
           mimetype,
           buffer: createOfficeFileBuffer(true),
-        }),
+        } as Express.Multer.File,
       ];
+
       expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.PASSWORD_PROTECTED);
     });
   });
