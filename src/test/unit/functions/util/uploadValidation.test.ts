@@ -42,12 +42,39 @@ describe('uploadValidation', () => {
     return Buffer.concat([localHeader, centralDirectoryHeader, endOfCentralDirectory]);
   }
 
+  function createOfficeFileBuffer(encrypted: boolean): Buffer {
+    const header = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    if (!encrypted) {
+      return Buffer.concat([header, Buffer.from('WordDocument', 'utf16le')]);
+    }
+
+    return Buffer.concat([
+      header,
+      Buffer.from('EncryptedPackage', 'utf16le'),
+      Buffer.from('EncryptionInfo', 'utf16le'),
+    ]);
+  }
+
   function createOoxmlBuffer(type: 'docx' | 'xlsx', encrypted = false): Buffer {
     const markers = type === 'docx'
       ? Buffer.from('[Content_Types].xml word/document.xml word/')
       : Buffer.from('[Content_Types].xml xl/workbook.xml xl/');
 
     return Buffer.concat([createZipBufferWithCentralDirectory(encrypted), markers]);
+  }
+
+  function createMulterFile(params: {
+    originalname: string;
+    mimetype: string;
+    buffer: Buffer;
+    size?: number;
+  }): Express.Multer.File {
+    return {
+      originalname: params.originalname,
+      size: params.size ?? 1024,
+      mimetype: params.mimetype,
+      buffer: params.buffer,
+    } as Express.Multer.File;
   }
 
   describe('FILE_VALIDATION_ERRORS', () => {
@@ -562,6 +589,26 @@ describe('uploadValidation', () => {
         } as Express.Multer.File,
       ];
       expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.INVALID_TYPE);
+    });
+
+    it.each([
+      {
+        extension: 'docx',
+        mimetype: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      },
+      {
+        extension: 'xlsx',
+        mimetype: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      },
+    ])('should return PASSWORD_PROTECTED error for encrypted $extension files', async ({ extension, mimetype }) => {
+      const files = [
+        createMulterFile({
+          originalname: `password-protected.${extension}`,
+          mimetype,
+          buffer: createOfficeFileBuffer(true),
+        }),
+      ];
+      expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.PASSWORD_PROTECTED);
     });
   });
 });
