@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 
-import { RouteNames, UploadStepNames, ViewNames } from '../constants';
+import { RouteNames, UploadStepNames } from '../constants';
 import { toDocumentTypeKey } from '../functions/util/documentUtil';
 
 export const GENERAL_UPLOAD_BASE_URL = RouteNames.uploadJourney;
@@ -22,12 +22,6 @@ export const uploadSteps: Record<UploadStepId, UploadStep> = {
     template: 'generalUpload/before-you-start',
     next: () => UploadStepNames.Confidentiality,
     previous: () => null,
-  },
-
-  [UploadStepNames.PUD]: {
-    template: 'generalUpload/previously-uploaded-documents',
-    next: () => null,
-    previous: () => ViewNames.Dashboard,
   },
 
   [UploadStepNames.Confidentiality]: {

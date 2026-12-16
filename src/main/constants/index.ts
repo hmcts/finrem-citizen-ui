@@ -28,6 +28,7 @@ export const PrivateRoutes = {
   autocomplete: '/autocomplete',
   enterCaseNumber: '/enter-case-number',
   dashboard: '/dashboard',
+  previouslyUploadedDocuments: '/previously-uploaded-documents',
   enterAccessCode: '/enter-access-code',
   taskListUpload: '/task-list-upload-dashboard',
   uploadJourney: '/upload',
@@ -61,7 +62,6 @@ export const ViewNames = {
 
 export const UploadStepNames = {
   BeforeYouStart: 'before-you-start',
-  PUD: 'previously-uploaded-documents',
   Confidentiality: 'confidentiality',
   FDR: 'fdr',
   DocumentTypeSelection: 'document-type-selection',
