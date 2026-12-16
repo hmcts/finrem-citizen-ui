@@ -145,6 +145,16 @@ describe('uploadValidation', () => {
   });
 
   describe('validateUploadedFile', () => {
+    let loggerInfoSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      loggerInfoSpy = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      loggerInfoSpy.mockRestore();
+    });
+
     it('should return NO_FILE error when no files provided', async () => {
       expect(await validateUploadedFile(undefined)).toBe(FILE_VALIDATION_ERRORS.NO_FILE);
       expect(await validateUploadedFile([])).toBe(FILE_VALIDATION_ERRORS.NO_FILE);
@@ -162,6 +172,10 @@ describe('uploadValidation', () => {
         { originalname: 'test.txt', size: 1024, buffer: Buffer.from('test') } as Express.Multer.File,
       ];
       expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.INVALID_TYPE);
+      expect(loggerInfoSpy).toHaveBeenCalledWith('Upload rejected: unsupported file extension', {
+        caseId: undefined,
+        extension: '.txt',
+      });
     });
 
     it('should return INVALID_TYPE error for executable files', async () => {
@@ -169,6 +183,10 @@ describe('uploadValidation', () => {
         { originalname: 'malware.exe', size: 1024, buffer: Buffer.from('test') } as Express.Multer.File,
       ];
       expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.INVALID_TYPE);
+      expect(loggerInfoSpy).toHaveBeenCalledWith('Upload rejected: unsupported file extension', {
+        caseId: undefined,
+        extension: '.exe',
+      });
     });
 
     it('should check file type before password-protection detection', async () => {
@@ -447,6 +465,23 @@ describe('uploadValidation', () => {
         } as Express.Multer.File,
       ];
       expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.UPLOAD_FAILED);
+    });
+
+    it('should return UPLOAD_FAILED when file type checks throw', async () => {
+      const files = [
+        {
+          originalname: 'test.jpg',
+          size: 1024,
+          mimetype: 'image/jpeg',
+          path: '/nonexistent/path/that/does/not/exist.jpg',
+        } as Express.Multer.File,
+      ];
+
+      expect(await validateUploadedFile(files)).toBe(FILE_VALIDATION_ERRORS.UPLOAD_FAILED);
+      expect(loggerInfoSpy).toHaveBeenCalledWith(
+        'Upload validation failed during file type checks',
+        { caseId: undefined }
+      );
     });
 
     it('should return null for disk-backed PDF without encryption marker', async () => {
