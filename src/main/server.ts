@@ -11,7 +11,8 @@ const { Logger } = require('@hmcts/nodejs-logging');
 
 const logger = Logger.getLogger('server');
 
-let httpsServer: https.Server | null = null;
+let httpsServer: ReturnType<typeof app.listen> | https.Server | null = null;
+const authProvider = new AuthProvider();
 
 app.locals.shutdown = false;
 
@@ -19,7 +20,7 @@ const port: number = parseInt(process.env.PORT || '3100', 10);
 
 async function startServer() {
   logger.info('Starting authentication initialisation');
-  await new AuthProvider().enable();
+  await authProvider.enable();
   logger.info('Authentication initialisation completed');
 
   if (config.get<boolean>('use-ssl')) {
@@ -32,10 +33,10 @@ async function startServer() {
     httpsServer.listen(port, () => {
       logger.info(`Application started: https://localhost:${port}`);
     });
-    } else {
+  } else {
     logger.info(`Attempting to listen on port ${port}`);
 
-    app.listen(port, () => {
+    httpsServer = app.listen(port, () => {
       logger.info(`Application started: http://localhost:${port}`);
     });
   }
@@ -49,13 +50,23 @@ startServer().catch((error) => {
 function gracefulShutdownHandler(signal: string) {
   logger.info(`Caught ${signal}, gracefully shutting down. Setting readiness to DOWN`);
   app.locals.shutdown = true;
+  authProvider.disable();
 
-  setTimeout(() => {
-    logger.info('Shutting down application');
-    httpsServer?.close(() => {
-      logger.info('HTTPS server closed');
-    });
-  }, 4000);
+  if (!httpsServer) {
+    process.exit(0);
+    return;
+  }
+
+  httpsServer.close(error => {
+    if (error) {
+      logger.error('Failed to close server cleanly', error);
+      process.exit(1);
+      return;
+    }
+
+    logger.info('Server closed');
+    process.exit(0);
+  });
 }
 
 process.on('SIGINT', gracefulShutdownHandler);

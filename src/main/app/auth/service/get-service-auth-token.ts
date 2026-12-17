@@ -6,6 +6,7 @@ const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('service-auth-token');
 
 let token: string;
+let refreshInterval: NodeJS.Timeout | undefined;
 
 export const getTokenFromApi = async (): Promise<void> => {
   logger.info('Refreshing service auth token');
@@ -29,7 +30,11 @@ export const getTokenFromApi = async (): Promise<void> => {
 export const initAuthToken = async (): Promise<void> => {
   await getTokenFromApi();
 
-  setInterval(
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+
+  refreshInterval = setInterval(
     () => {
       getTokenFromApi().catch(error => {
         logger.error('Failed to refresh service authorisation token', error);
@@ -37,6 +42,15 @@ export const initAuthToken = async (): Promise<void> => {
     },
     1000 * 60 * 60
   );
+};
+
+export const stopAuthTokenRefresh = (): void => {
+  if (!refreshInterval) {
+    return;
+  }
+
+  clearInterval(refreshInterval);
+  refreshInterval = undefined;
 };
 
 export const getServiceAuthToken = (): string => {
