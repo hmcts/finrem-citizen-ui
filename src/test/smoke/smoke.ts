@@ -32,7 +32,7 @@ const pages: SmokePage[] = [
   { name: 'Task List Upload Dashboard', path: PrivateRoutes.taskListUpload, expectedStatuses: [302], expectedRedirectPath: RouteNames.login, },
   {
     name: 'Previously Uploaded Documents',
-    path: `${PrivateRoutes.uploadJourney}/previously-uploaded-documents`,
+    path: PrivateRoutes.previouslyUploadedDocuments,
     expectedStatuses: [302],
     expectedRedirectPath: RouteNames.login,
   },
