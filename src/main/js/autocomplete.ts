@@ -45,16 +45,13 @@ function createSourceFunction(
 ): (query: string, populateResults: (results: string[]) => void) => Promise<void> {
   return async (query: string, populateResults: (results: string[]) => void) => {
     const normalizedQuery = normalizeQuery(query);
-    const shouldUseQueryCache = normalizedQuery === '';
 
     try {
-      const cachedResults = shouldUseQueryCache
-        ? queryCache.get(normalizedQuery)
-        : undefined;
+      const cachedResults = queryCache.get(normalizedQuery);
 
-      const results = cachedResults || await fetchAutocompleteResults(apiUrl, query);
+      const results = cachedResults ?? await fetchAutocompleteResults(apiUrl, query);
 
-      if (shouldUseQueryCache && !cachedResults) {
+      if (cachedResults === undefined) {
         queryCache.set(normalizedQuery, results);
       }
 
