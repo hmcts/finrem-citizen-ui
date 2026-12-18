@@ -3063,14 +3063,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/core@npm:^2.8.0":
-  version: 2.12.1
-  resolution: "@opentelemetry/core@npm:2.12.1"
+"@opentelemetry/core@npm:^3.0.0":
+  version: 3.2.0
+  resolution: "@opentelemetry/core@npm:3.2.0"
   dependencies:
     "@opentelemetry/semantic-conventions": "npm:^1.29.0"
   peerDependencies:
-    "@opentelemetry/api": ">=1.0.0 <1.10.0"
-  checksum: 10/98523e103928144ef32bfb505c2004c3de2ef46d5da3d67bbfdebb8c663045dfbffa0a0e6160c6e2c5f3652629019c55975d78c4824f7970689ed6f77f838aac
+    "@opentelemetry/api": ">=1.10.0 <1.11.0"
+  checksum: 10/db6b514f6a6dffe8ed8395221bac87363dca37891bd18b7d63dd0687fcb5570c122db47ca016caaa5edde7c6314f767b3a30c4d50beb3254675d137dda732691
   languageName: node
   linkType: hard
 
