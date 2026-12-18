@@ -7,8 +7,9 @@ type SourceFn = (query: string, populateResults: (results: string[]) => void) =>
 let capturedSource: SourceFn | null = null;
 
 const DUMMY_QUERY_DATA = [
-  { id: 1, label: 'Bank statements', value: 'bank-statements' },
-  { id: 2, label: 'Payslips', value: 'payslips' }
+  { id: 1, label: 'Bank statements', value: 'bank-statements', aliases: ['money'] },
+  { id: 2, label: 'Payslips', value: 'payslips', aliases: ['salary'] },
+  { id: 99, label: 'Other document', value: 'other-document', aliases: [] }
 ];
 
 jest.mock('accessible-autocomplete', () => {
@@ -45,7 +46,7 @@ describe('autocomplete caching', () => {
     return capturedSource;
   }
 
-  it('caches empty query results', async () => {
+  it('fetches the dataset only once across different queries.', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       json: async () => DUMMY_QUERY_DATA,
@@ -53,13 +54,70 @@ describe('autocomplete caching', () => {
 
     const source = await initAndGetSource();
 
-    await source('', jest.fn());
-    await source('', jest.fn());
+    await source('bank', jest.fn());
+    await source('payslips', jest.fn());
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('clears empty query cache when selected document types change', async () => {
+  it('clears dataset cache when selected document types change', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => DUMMY_QUERY_DATA,
+    } as Response);
+
+    const source = await initAndGetSource();
+
+    await source('bank', jest.fn());
+    document.dispatchEvent(new CustomEvent('document-types:changed', { bubbles: true }));
+    await source('payslips', jest.fn());
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('filters document types by label', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => DUMMY_QUERY_DATA,
+    } as Response);
+
+    const source = await initAndGetSource();
+    const populateResults = jest.fn();
+
+    await source('bank', populateResults);
+
+    expect(populateResults).toHaveBeenCalledWith(['Bank statements']);
+  });
+
+  it('filters document types by alias', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => DUMMY_QUERY_DATA,
+    } as Response);
+
+    const source = await initAndGetSource();
+    const populateResults = jest.fn();
+
+    await source('salary', populateResults);
+
+    expect(populateResults).toHaveBeenCalledWith(['Payslips']);
+  });
+
+  it('returns Other document when no matches are found', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => DUMMY_QUERY_DATA,
+    } as Response);
+
+    const source = await initAndGetSource();
+    const populateResults = jest.fn();
+
+    await source('xyz123nonexistent', populateResults);
+
+    expect(populateResults).toHaveBeenCalledWith(['Other document']);
+  });
+
+  it('does not fetch dataset until the user starts typing', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       json: async () => DUMMY_QUERY_DATA,
@@ -68,9 +126,11 @@ describe('autocomplete caching', () => {
     const source = await initAndGetSource();
 
     await source('', jest.fn());
-    document.dispatchEvent(new CustomEvent('document-types:changed', { bubbles: true }));
-    await source('', jest.fn());
 
-    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch).not.toHaveBeenCalled();
+
+    await source('b', jest.fn());
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });
