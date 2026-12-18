@@ -49,6 +49,7 @@ function createSourceFunction(
           throw error;
         });
     }
+    // Clear cached dataset after selection changes
     document.addEventListener('document-types:changed', () => {
       documentTypesPromise = undefined;
     });
