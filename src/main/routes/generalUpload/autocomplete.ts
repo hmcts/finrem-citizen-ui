@@ -13,31 +13,9 @@ interface DocumentType {
 
 const typedDocumentTypes: DocumentType[] = documentTypes as DocumentType[];
 
-function searchDocumentTypes(query: string): DocumentType[] {
-  if (!query || query.trim().length === 0) {
-    return typedDocumentTypes;
-  }
-
-  const searchTerm = query.toLowerCase().trim();
-
-  const matches = typedDocumentTypes.filter(docType => {
-    const labelMatch = docType.label.toLowerCase().includes(searchTerm);
-    const aliasMatch = docType.aliases.some(alias => alias.toLowerCase().includes(searchTerm));
-    return labelMatch || aliasMatch;
-  });
-
-  if (matches.length === 0) {
-    const otherDocument = typedDocumentTypes.find(dt => dt.value === 'other-document');
-    return otherDocument ? [otherDocument] : [];
-  }
-
-  return matches;
-}
-
 export default (app: Application): void => {
   app.get(RouteNames.autocomplete, oidcMiddleware, (req: Request, res: Response) => {
-    const query = req.query.q as string || '';
-    const results = searchDocumentTypes(query);
+    const results = typedDocumentTypes;
 
     const selectedDocumentTypes = req.session?.DocumentSelection?.documentDetails || [];
     const selectedValues = new Set<string>(
@@ -53,6 +31,7 @@ export default (app: Application): void => {
         id: docType.id,
         label: docType.label,
         value: docType.value,
+        aliases: docType.aliases,
       }))
     );
   });

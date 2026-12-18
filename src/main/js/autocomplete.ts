@@ -8,6 +8,7 @@ interface AutocompleteResult {
   id: number;
   label: string;
   value: string;
+  aliases: string[];
 }
 
 interface AutocompleteConfig {
@@ -26,34 +27,45 @@ function getAutocompleteConfig(element: Element): AutocompleteConfig {
   };
 }
 
-async function fetchAutocompleteResults(apiUrl: string, query: string): Promise<AutocompleteResult[]> {
-  const response = await fetch(`${apiUrl}?q=${encodeURIComponent(query)}`);
+async function fetchAutocompleteResults(apiUrl: string): Promise<AutocompleteResult[]> {
+  const response = await fetch(apiUrl);
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
   }
   return response.json();
 }
 
-function normalizeQuery(query: string): string {
-  return query.trim().toLowerCase();
-}
-
 function createSourceFunction(
   apiUrl: string,
-  resultsMap: Map<string, AutocompleteResult>,
-  queryCache: Map<string, AutocompleteResult[]>
+  resultsMap: Map<string, AutocompleteResult>
 ): (query: string, populateResults: (results: string[]) => void) => Promise<void> {
+  let documentTypesPromise: Promise<AutocompleteResult[]> | undefined;
+
+  const loadDocumentTypes = (): Promise<AutocompleteResult[]> => {
+    if (!documentTypesPromise) {
+      documentTypesPromise = fetchAutocompleteResults(apiUrl)
+        .catch(error => {
+          documentTypesPromise = undefined;
+          throw error;
+        });
+    }
+    document.addEventListener('document-types:changed', () => {
+      documentTypesPromise = undefined;
+    });
+
+    return documentTypesPromise;
+  };
+
   return async (query: string, populateResults: (results: string[]) => void) => {
-    const normalizedQuery = normalizeQuery(query);
+    // Don't load the dataset until the user starts typing.
+    if (!query.trim() && !documentTypesPromise) {
+      populateResults([]);
+      return;
+    }
 
     try {
-      const cachedResults = queryCache.get(normalizedQuery);
-
-      const results = cachedResults ?? await fetchAutocompleteResults(apiUrl, query);
-
-      if (cachedResults === undefined) {
-        queryCache.set(normalizedQuery, results);
-      }
+      const documentTypes = await loadDocumentTypes();
+      const results = searchDocumentTypes(documentTypes, query);
 
       resultsMap.clear();
       results.forEach(result => {
@@ -112,17 +124,12 @@ function initAutocomplete(): void {
 
     const config = getAutocompleteConfig(element);
     const resultsMap = new Map<string, AutocompleteResult>();
-    const queryCache = new Map<string, AutocompleteResult[]>();
-
-    document.addEventListener('document-types:changed', () => {
-      queryCache.clear();
-    });
 
     accessibleAutocomplete({
       element: container,
       id: config.inputId,
       name: config.inputName,
-      source: createSourceFunction(config.apiUrl, resultsMap, queryCache),
+      source: createSourceFunction(config.apiUrl, resultsMap),
       onConfirm: createConfirmHandler(element, config.eventName, resultsMap),
       showNoOptionsFound: true,
       showAllValues: true,
@@ -151,6 +158,38 @@ function initAutocomplete(): void {
       });
     }
   });
+}
+
+// preserves the original search behaviour defined in server-side codebase
+function searchDocumentTypes(
+  documentTypes: AutocompleteResult[],
+  query: string
+): AutocompleteResult[] {
+  const searchTerm = query.trim().toLowerCase();
+
+  if (!searchTerm) {
+    return documentTypes;
+  }
+
+  const matches = documentTypes.filter(docType => {
+    const labelMatch = docType.label.toLowerCase().includes(searchTerm);
+
+    const aliasMatch = docType.aliases.some(alias =>
+      alias.toLowerCase().includes(searchTerm)
+    );
+
+    return labelMatch || aliasMatch;
+  });
+
+  if (matches.length === 0) {
+    const otherDocument = documentTypes.find(
+      dt => dt.value === 'other-document'
+    );
+
+    return otherDocument ? [otherDocument] : [];
+  }
+
+  return matches;
 }
 
 export { initAutocomplete };
