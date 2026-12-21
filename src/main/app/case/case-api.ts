@@ -12,15 +12,15 @@ export class CaseApi {
     private readonly logger: LoggerInstance
   ) {}
 
-  private readonly QUERY_FOR_MULTIPLE = JSON.stringify({
-    query: { match_all: {} },
-    size: 2, // 0/1/many
-  });
-
-   private readonly QUERY_FOR_PRESENCE = JSON.stringify({
-    query: { match_all: {} },
-    size: 1, // 0/1
-  });
+  private queryPayloadWithLimit(limit: number): string {
+    return JSON.stringify({
+      _source: [
+          "reference",
+      ],
+      query: { match_all: {} },
+      size: limit,
+    });
+  }
 
   public async addUsersToCase(assignments: { case_id: string; user_id: string; case_role: CaseRole }[]): Promise<void> {
     await this.apiClient.addCaseUserRoles(assignments);
@@ -31,13 +31,13 @@ export class CaseApi {
   }
 
   public async getExistingNfdCase(): Promise<string | undefined> {
-    const userCases = await this.apiClient.findUserCases<unknown>(CaseType.NFD, this.QUERY_FOR_PRESENCE);
+    const userCases = await this.apiClient.findUserCases<unknown>(CaseType.NFD, this.queryPayloadWithLimit(1));
 
     return this.getFirstCaseIdOrEmpty(userCases);
   }
 
   public async getExistingFRUserCase(): Promise<string | undefined> {
-    const userCases = await this.apiClient.findUserCases(CaseType.CONTESTED, this.QUERY_FOR_MULTIPLE);
+    const userCases = await this.apiClient.findUserCases(CaseType.CONTESTED, this.queryPayloadWithLimit(2));
 
     return this.getSingleCaseIdOrThrow(userCases, 'More than one case found for caseType FR');
   }
@@ -73,15 +73,15 @@ export class CaseApi {
   }
 
   private getFirstCaseIdOrEmpty(userCases: { id: string }[] | false): string | undefined {
-  if (!userCases || userCases.length === 0) {
-    this.logger.info('No NFD cases found for user');
-    return undefined;
-  }
+    if (!userCases || userCases.length === 0) {
+      this.logger.info('No NFD cases found for user');
+      return undefined;
+    }
 
   this.logger.info('Found NFD case(s) for user');
 
-  return String(userCases[0].id);
-}
+    return String(userCases[0].id);
+  }
 }
 
 export const getCaseApi = (userDetails: UserDetails, logger: LoggerInstance): CaseApi => {
