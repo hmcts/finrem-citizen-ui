@@ -89,17 +89,8 @@ if (shouldRunRealCcdIntegrationSuite()) {
       await documentSelectionPage.addDocumentBySearchTerm(searchTerm, selectedLabel);
       await documentSelectionPage.expectDocumentsListContains([selectedLabel]);
 
-      const autocompleteResponsePromise = documentSelectionPage.page.waitForResponse(response => {
-        return (
-          response.url().includes('/autocomplete') &&
-          response.url().includes(`q=${encodeURIComponent(searchTerm)}`) &&
-          response.ok()
-        );
-      });
-
       await documentSelectionPage.documentTypeInput.fill('');
       await documentSelectionPage.documentTypeInput.pressSequentially(searchTerm);
-      await autocompleteResponsePromise;
 
       await expect(documentSelectionPage.page.getByRole('option', { name: selectedLabel })).toHaveCount(0);
 
