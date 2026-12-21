@@ -49,13 +49,15 @@ function createSourceFunction(
           throw error;
         });
     }
-    // Clear cached dataset after selection changes
-    document.addEventListener('document-types:changed', () => {
-      documentTypesPromise = undefined;
-    });
-
     return documentTypesPromise;
   };
+
+  // Clear cached dataset after selection changes
+  document.addEventListener('document-types:changed', () => {
+    documentTypesPromise = undefined;
+  });
+
+  void loadDocumentTypes().catch(() => undefined);
 
   return async (query: string, populateResults: (results: string[]) => void) => {
     try {

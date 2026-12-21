@@ -117,19 +117,13 @@ describe('autocomplete caching', () => {
     expect(populateResults).toHaveBeenCalledWith(['Other document']);
   });
 
-  it('does not fetch dataset until the user starts typing', async () => {
+  it('fetches dataset when autocomplete initializes', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       json: async () => DUMMY_QUERY_DATA,
     } as Response);
 
-    const source = await initAndGetSource();
-
-    await source('', jest.fn());
-
-    expect(global.fetch).not.toHaveBeenCalled();
-
-    await source('b', jest.fn());
+    await initAndGetSource();
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
