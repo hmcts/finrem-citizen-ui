@@ -58,12 +58,6 @@ function createSourceFunction(
   };
 
   return async (query: string, populateResults: (results: string[]) => void) => {
-    // Don't load the dataset until the user starts typing.
-    if (!query.trim() && !documentTypesPromise) {
-      populateResults([]);
-      return;
-    }
-
     try {
       const documentTypes = await loadDocumentTypes();
       const results = searchDocumentTypes(documentTypes, query);
