@@ -122,7 +122,7 @@ describe('CaseApi.getExistingFRUserCase', () => {
     const query = mockApiClient.findUserCases.mock.calls[0][1] as string;
     expect(JSON.parse(query)).toEqual({
       _source: [
-          "reference",
+          'reference',
       ],
       query: { match_all: {} },
       size: 2,
@@ -192,7 +192,7 @@ describe('CaseApi.getExistingNfdCase', () => {
     const query = mockApiClient.findUserCases.mock.calls[0][1] as string;
     expect(JSON.parse(query)).toEqual({
       _source: [
-          "reference",
+          'reference',
       ],
       query: { match_all: {} },
       size: 1,

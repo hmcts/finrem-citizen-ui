@@ -15,7 +15,7 @@ export class CaseApi {
   private queryPayloadWithLimit(limit: number): string {
     return JSON.stringify({
       _source: [
-          "reference",
+          'reference',
       ],
       query: { match_all: {} },
       size: limit,
