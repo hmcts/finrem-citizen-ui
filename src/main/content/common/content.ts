@@ -4,6 +4,8 @@ const en = {
   footerLinks: {
     accessibilityStatement: 'Accessibility statement',
     contactUs: 'Contact us',
+    privacyPolicy: 'Privacy policy',
+    termsAndConditions: 'Terms and conditions',
   },
   contact: {
     serviceEmail: 'HMCTSFinancialRemedy@justice.gov.uk',
@@ -19,6 +21,8 @@ const cy: typeof en = {
   footerLinks: {
     accessibilityStatement: 'Datganiad Hygyrchedd',
     contactUs: 'Cysylltu â ni',
+    privacyPolicy: 'Polisi preifatrwydd',
+    termsAndConditions: 'Telerau ac amodau',
   },
 };
 
