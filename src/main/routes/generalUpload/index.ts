@@ -220,49 +220,45 @@ export default function setupGeneralUploadRoute(app: Application): void {
       const indexParam = Array.isArray(req.params.index) ? req.params.index[0] : req.params.index;
       const index = parseInt(indexParam, 10);
 
-      if (index >= 0 && index < documentDetails.length) {
-        // Capture the document type being removed
-        const removedDocType = documentDetails[index]?.value?.DocumentType;
+      if (index < 0 || index >= documentDetails.length) {
+        return res.status(400).json({ success: false, message: 'Invalid document index' });
+      }
 
-        // Clean up uploaded files for this document type in CDAM and session
-        if (removedDocType && req.session.documents?.documentDetails) {
-          // Normalize both document types to kebab-case for comparison
-          // removedDocType is already kebab-case from DocumentSelection
-          // but uploaded DocumentType is an enum value, so normalize it
-          const removedDocTypeKey = toDocumentTypeKey(removedDocType);
-          const documentsToRemove = req.session.documents.documentDetails.filter(doc => {
-            const uploadedDocTypeKey = doc.value?.DocumentType
-              ? toDocumentTypeKey(doc.value.DocumentType)
-              : '';
-            return uploadedDocTypeKey === removedDocTypeKey;
-          });
+      const removedDocType = documentDetails[index]?.value?.DocumentType;
 
-          if (documentsToRemove.length) {
-            const logger: LoggerInstance = console as unknown as LoggerInstance;
-            const documentManagerController = new DocumentManagerController(logger);
-            await documentManagerController.deleteDocuments(req as unknown as AppRequest, documentsToRemove);
-          }
+      // Delete uploaded files for this document type from CDAM and the user session
+      if (removedDocType && req.session.documents?.documentDetails) {
+        const removedDocTypeKey = toDocumentTypeKey(removedDocType);
+        const uploadedDocuments = req.session.documents.documentDetails;
 
-          req.session.documents.documentDetails =
-            req.session.documents.documentDetails.filter(doc => {
-              const uploadedDocTypeKey = doc.value?.DocumentType
-                ? toDocumentTypeKey(doc.value.DocumentType)
-                : '';
-              return uploadedDocTypeKey !== removedDocTypeKey;
-            });
+        const documentsToRemove = uploadedDocuments.filter(doc => {
+          const uploadedDocTypeKey = doc.value?.DocumentType ? toDocumentTypeKey(doc.value.DocumentType) : '';
+
+          return uploadedDocTypeKey === removedDocTypeKey;
+        });
+
+        if (documentsToRemove?.length) {
+          const logger: LoggerInstance = console as unknown as LoggerInstance;
+          const documentManagerController = new DocumentManagerController(logger);
+          await documentManagerController.deleteDocuments(req as unknown as AppRequest, documentsToRemove);
+
+          const idsToRemoveFromSession = new Set(documentsToRemove.map(d => d.id));
+          req.session.documents.documentDetails = uploadedDocuments.filter(
+            doc => !idsToRemoveFromSession.has(doc.id)
+          );
         }
+      }
 
-        // Remove from DocumentSelection
-        documentDetails.splice(index, 1);
+      // Remove from DocumentSelection
+      documentDetails.splice(index, 1);
 
-        if (req.session.DocumentSelection) {
-          req.session.DocumentSelection.documentDetails = documentDetails;
-        }
+      if (req.session.DocumentSelection) {
+        req.session.DocumentSelection.documentDetails = documentDetails;
+      }
 
-        // Clear upload errors for this document type
-        if (removedDocType && req.session.uploadErrors) {
-          delete req.session.uploadErrors[removedDocType];
-        }
+      // Clear upload errors for this document type
+      if (removedDocType && req.session.uploadErrors) {
+        delete req.session.uploadErrors[removedDocType];
       }
 
       req.session.save((err) => {

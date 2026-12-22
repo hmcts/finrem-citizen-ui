@@ -1538,7 +1538,7 @@ describe('General Upload Routes', () => {
       });
     });
 
-    it('should handle invalid index', () => {
+    it('should handle invalid index', async () => {
       const handler = getRegisteredHandler(mockDelete, `${RouteNames.uploadJourney}/document-type-selection/remove/:index`);
       const mockSave = jest.fn((callback: (err?: Error) => void) => callback());
       const mockReq = {
@@ -1551,16 +1551,22 @@ describe('General Upload Routes', () => {
         },
       } as PartialRequestWithSession;
       const mockRes = {
+        status: jest.fn().mockReturnThis(),
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
       expect(mockReq.session?.DocumentSelection?.documentDetails).toHaveLength(1);
       expect(mockReq.session?.DocumentSelection?.documentDetails?.[0].value?.DocumentType).toBe('PAYSLIPS');
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false,
+        message: 'Invalid document index',
+      });
     });
 
-    it('should handle when DocumentSelection is undefined', () => {
+    it('should handle when DocumentSelection is undefined', async () => {
       const handler = getRegisteredHandler(mockDelete, `${RouteNames.uploadJourney}/document-type-selection/remove/:index`);
       const mockSave = jest.fn((callback: (err?: Error) => void) => callback());
       const mockReq = {
@@ -1570,14 +1576,16 @@ describe('General Upload Routes', () => {
         },
       } as PartialRequestWithSession;
       const mockRes = {
+        status: jest.fn().mockReturnThis(),
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
+      expect(mockRes.status).toHaveBeenCalledWith(400);
       expect(mockRes.json).toHaveBeenCalledWith({
-        success: true,
-        documents: [],
+        success: false,
+        message: 'Invalid document index',
       });
     });
 
