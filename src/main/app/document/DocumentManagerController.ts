@@ -86,6 +86,9 @@ export class DocumentManagerController {
 
     this.logger.info('Documents stored in session', {
       count: req.session.documents.documentDetails.length,
+      ids: req.session.documents.documentDetails.map(
+        doc => extractDocumentIdFromUrl(doc.value?.DocumentLink?.document_url)
+      )
     });
   }
 
@@ -199,6 +202,30 @@ export class DocumentManagerController {
     const previouslyUploadedDocumentClient = new PreviouslyUploadedDocumentClient(systemUser);
 
     return previouslyUploadedDocumentClient.getPreviouslyUploadedDocuments(caseId, documentCollection);
+  }
+
+  public async deleteDocuments(
+    req: AppRequest,
+    documents: ListValue<Partial<CitizenUploadDocument> | null>[]
+  ): Promise<void> {
+    const documentIds = documents
+      .map(doc => extractDocumentIdFromUrl(doc?.value?.DocumentLink?.document_url))
+      .filter((id): id is string => Boolean(id));
+
+    if (!documentIds.length) {
+      return;
+    }
+
+    const user = req.session.user;
+    if (!user) {
+      throw new Error('No user in session');
+    }
+
+    const client = this.getApiClient(user);
+    await Promise.all(documentIds.map(documentId => {
+      this.logger.info('Deleting document via CDAM: ', { documentId });
+      return client.deleteDocument(documentId);
+    }));
   }
 
   private userCanAccessDocument(req: AppRequest, documentId: string): boolean {

@@ -11,9 +11,11 @@ import { GENERAL_UPLOAD_DOCUMENT_REDIRECT_URL } from '../../../main/steps/genera
 
 // Mock the DocumentManagerController
 const mockUploadDocumentToEvidenceStore = jest.fn();
+const mockDeleteDocuments = jest.fn<(...args: unknown[]) => Promise<void>>(() => Promise.resolve());
 jest.mock('../../../main/app/document/DocumentManagerController', () => ({
   DocumentManagerController: jest.fn().mockImplementation(() => ({
     uploadDocumentToEvidenceStore: mockUploadDocumentToEvidenceStore,
+    deleteDocuments: mockDeleteDocuments,
   })),
 }));
 
@@ -82,17 +84,26 @@ describe('Home Routes', () => {
   });
 
   describe('DELETE /documents/remove/:fileId', () => {
-    it('should remove document from session', () => {
+    it('should remove document from CDAM and session', async () => {
+      mockDeleteDocuments.mockClear();
       const homeRoutes = require('../../../main/routes/generalUpload/home').default;
       homeRoutes(app);
 
       const handler = getRegisteredHandler(mockDelete, RouteNames.documentRemove);
+      const removedDoc = {
+        id: 'file-123',
+        value: {
+          DocumentType: 'chronology',
+          DocumentFileName: 'test.pdf',
+          DocumentLink: { document_url: 'http://cdam/cases/documents/doc-123' },
+        },
+      };
       const mockReq = {
         params: { fileId: 'file-123' },
         session: {
           documents: {
             documentDetails: [
-              { id: 'file-123', value: { DocumentType: 'chronology', DocumentFileName: 'test.pdf' } },
+              removedDoc,
               { id: 'file-456', value: { DocumentType: 'position-statement', DocumentFileName: 'statement.pdf' } },
             ],
           },
@@ -102,8 +113,9 @@ describe('Home Routes', () => {
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
+      expect(mockDeleteDocuments).toHaveBeenCalledWith(mockReq, [removedDoc]);
       expect(mockReq.session?.documents?.documentDetails).toHaveLength(1);
       expect(mockReq.session?.documents?.documentDetails?.[0].id).toBe('file-456');
       expect(mockRes.json).toHaveBeenCalledWith({
@@ -113,7 +125,7 @@ describe('Home Routes', () => {
       });
     });
 
-    it('should handle missing session gracefully', () => {
+    it('should handle missing session gracefully', async () => {
       const homeRoutes = require('../../../main/routes/generalUpload/home').default;
       homeRoutes(app);
 
@@ -126,7 +138,7 @@ describe('Home Routes', () => {
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
@@ -134,7 +146,8 @@ describe('Home Routes', () => {
       });
     });
 
-    it('should handle non-existent fileId', () => {
+    it('should handle non-existent fileId', async () => {
+      mockDeleteDocuments.mockClear();
       const homeRoutes = require('../../../main/routes/generalUpload/home').default;
       homeRoutes(app);
 
@@ -154,8 +167,9 @@ describe('Home Routes', () => {
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
+      expect(mockDeleteDocuments).not.toHaveBeenCalled();
       expect(mockReq.session?.documents?.documentDetails).toHaveLength(2);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
