@@ -659,4 +659,30 @@ describe('CaseDocumentManagementClient', () => {
       ]);
     });
   });
+
+  describe('deleteDocument', () => {
+    test('sends DELETE request to CDAM document endpoint', async () => {
+      mockAxios.delete.mockResolvedValue({ status: 204 });
+
+      await client.deleteDocument('doc-123');
+
+      expect(mockAxios.delete).toHaveBeenCalledWith('/cases/documents/doc-123');
+    });
+
+    test('treats 404 from CDAM as success (idempotent)', async () => {
+      const notFoundError = { isAxiosError: true, response: { status: 404 } };
+      (axios.isAxiosError as unknown as jest.Mock).mockReturnValue(true);
+      mockAxios.delete.mockRejectedValue(notFoundError);
+
+      await expect(client.deleteDocument('doc-missing')).resolves.toBeUndefined();
+    });
+
+    test('throws non-404 errors from CDAM', async () => {
+      const serverError = { isAxiosError: true, response: { status: 500 } };
+      (axios.isAxiosError as unknown as jest.Mock).mockReturnValue(true);
+      mockAxios.delete.mockRejectedValue(serverError);
+
+      await expect(client.deleteDocument('doc-123')).rejects.toEqual(serverError);
+    });
+  });
 });

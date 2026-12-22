@@ -839,4 +839,78 @@ describe('DocumentManagerController', () => {
       expect.any(String)
     );
   });
+
+  describe('deleteDocuments', () => {
+    test('deletes all documents with valid document_url using session user', async () => {
+      const deleteDocumentMock = jest.fn().mockResolvedValue(undefined);
+      const getApiClientSpy = jest
+        .fn()
+        .mockReturnValue({ deleteDocument: deleteDocumentMock });
+      (controller as unknown as { getApiClient: typeof getApiClientSpy }).getApiClient =
+        getApiClientSpy;
+
+      const req = buildRequest();
+      await controller.deleteDocuments(req, [
+        {
+          id: '1',
+          value: {
+            DocumentLink: {
+              document_url: 'http://cdam/cases/documents/doc-1',
+              document_binary_url: 'http://cdam/cases/documents/doc-1/binary',
+              document_filename: 'a.pdf',
+            },
+          },
+        },
+        {
+          id: '2',
+          value: {
+            DocumentLink: {
+              document_url: 'http://cdam/cases/documents/doc-2',
+              document_binary_url: 'http://cdam/cases/documents/doc-2/binary',
+              document_filename: 'b.pdf',
+            },
+          },
+        },
+      ]);
+
+      expect(getApiClientSpy).toHaveBeenCalledWith(userDetails);
+      expect(deleteDocumentMock).toHaveBeenCalledTimes(2);
+      expect(deleteDocumentMock).toHaveBeenCalledWith('doc-1');
+      expect(deleteDocumentMock).toHaveBeenCalledWith('doc-2');
+    });
+
+    test('throws when user is missing from session', async () => {
+      const req = buildRequest({
+        session: {} as unknown as AppRequest['session'],
+      });
+
+      await expect(
+        controller.deleteDocuments(req, [
+          {
+            id: '1',
+            value: {
+              DocumentLink: {
+                document_url: 'http://cdam/cases/documents/doc-sys',
+                document_binary_url: 'http://cdam/cases/documents/doc-sys/binary',
+                document_filename: 'a.pdf',
+              },
+            },
+          },
+        ])
+      ).rejects.toThrow('No user in session');
+    });
+
+    test('skips CDAM call when documents have no document_url', async () => {
+      const getApiClientSpy = jest.fn();
+      (controller as unknown as { getApiClient: typeof getApiClientSpy }).getApiClient =
+        getApiClientSpy;
+
+      const req = buildRequest();
+      await controller.deleteDocuments(req, [
+        { id: '1', value: { DocumentFileName: 'no-link.pdf' } },
+      ]);
+
+      expect(getApiClientSpy).not.toHaveBeenCalled();
+    });
+  });
 });

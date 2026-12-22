@@ -10,6 +10,7 @@ import setupGeneralUploadRoute from '../../../main/routes/generalUpload';
 jest.mock('../../../main/app/document/DocumentManagerController', () => ({
   DocumentManagerController: jest.fn().mockImplementation(() => ({
     previouslyUploadedDocuments: jest.fn(),
+    deleteDocuments: jest.fn(() => Promise.resolve()),
   })),
 }));
 
@@ -68,6 +69,7 @@ describe('General Upload Routes', () => {
     (DocumentManagerController as unknown as jest.Mock).mockImplementation(() => ({
       previouslyUploadedDocuments: jest.fn(),
       LinkDocumentsToCase: jest.fn(),
+      deleteDocuments: jest.fn(() => Promise.resolve()),
     }));
 
     mockGet = jest.fn();
@@ -1615,9 +1617,17 @@ describe('General Upload Routes', () => {
       });
     });
 
-    it('should remove uploaded files for the removed document type', () => {
+    it('should remove uploaded files for the removed document type', async () => {
+      const mockDeleteDocuments = jest.fn<(...args: unknown[]) => Promise<void>>(() => Promise.resolve());
+      (DocumentManagerController as unknown as jest.Mock).mockImplementation(() => ({
+        previouslyUploadedDocuments: jest.fn(),
+        LinkDocumentsToCase: jest.fn(),
+        deleteDocuments: mockDeleteDocuments,
+      }));
+
       const handler = getRegisteredHandler(mockDelete, `${RouteNames.uploadJourney}/document-type-selection/remove/:index`);
       const mockSave = jest.fn((callback: (err?: Error) => void) => callback());
+      const removedDoc = { id: 'doc1', value: { DocumentType: 'Mortgage statements', DocumentLink: { document_url: 'http://cdam/cases/documents/doc-1' } } };
       const mockReq = {
         params: { index: '0' },
         session: {
@@ -1629,7 +1639,7 @@ describe('General Upload Routes', () => {
           },
           documents: {
             documentDetails: [
-              { id: 'doc1', value: { DocumentType: 'Mortgage statements' } }, // enum value
+              removedDoc,
               { id: 'doc2', value: { DocumentType: 'Bank statements' } }, // enum value
             ],
           },
@@ -1640,8 +1650,9 @@ describe('General Upload Routes', () => {
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
+      expect(mockDeleteDocuments).toHaveBeenCalledWith(mockReq, [removedDoc]);
       expect(mockReq.session?.documents?.documentDetails).toHaveLength(1);
       expect(mockReq.session?.documents?.documentDetails?.[0].value?.DocumentType).toBe('Bank statements');
       expect(mockSave).toHaveBeenCalled();
@@ -1676,7 +1687,7 @@ describe('General Upload Routes', () => {
       expect(mockSave).toHaveBeenCalled();
     });
 
-    it('should remove all uploaded files for a document type with multiple files', () => {
+    it('should remove all uploaded files for a document type with multiple files', async () => {
       const handler = getRegisteredHandler(mockDelete, `${RouteNames.uploadJourney}/document-type-selection/remove/:index`);
       const mockSave = jest.fn((callback: (err?: Error) => void) => callback());
       const mockReq = {
@@ -1705,7 +1716,7 @@ describe('General Upload Routes', () => {
         json: jest.fn(),
       } as Partial<Response>;
 
-      handler(mockReq as unknown as Request, mockRes as Response);
+      await handler(mockReq as unknown as Request, mockRes as Response, jest.fn());
 
       // Should remove all 3 Chronology files, leaving only Bank statements and Mortgage statements
       expect(mockReq.session?.documents?.documentDetails).toHaveLength(2);
