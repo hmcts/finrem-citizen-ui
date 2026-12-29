@@ -214,14 +214,40 @@ export default function setupGeneralUploadRoute(app: Application): void {
   });
 
   // DELETE /upload/document-type-selection/remove/:index - Remove a document type from selection
-  app.delete(`${RouteNames.uploadJourney}/document-type-selection/remove/:index`, oidcMiddleware, (req: Request, res: Response) => {
-    const documentDetails = req.session.DocumentSelection?.documentDetails || [];
-    const indexParam = Array.isArray(req.params.index) ? req.params.index[0] : req.params.index;
-    const index = parseInt(indexParam, 10);
+  app.delete(`${RouteNames.uploadJourney}/document-type-selection/remove/:index`, oidcMiddleware, async (req: Request, res: Response, next) => {
+    try {
+      const documentDetails = req.session.DocumentSelection?.documentDetails || [];
+      const indexParam = Array.isArray(req.params.index) ? req.params.index[0] : req.params.index;
+      const index = parseInt(indexParam, 10);
 
-    if (index >= 0 && index < documentDetails.length) {
-      // Capture the document type being removed
+      if (index < 0 || index >= documentDetails.length) {
+        return res.status(400).json({ success: false, message: 'Invalid document index' });
+      }
+
       const removedDocType = documentDetails[index]?.value?.DocumentType;
+
+      // Delete uploaded files for this document type from CDAM and the user session
+      if (removedDocType && req.session.documents?.documentDetails) {
+        const removedDocTypeKey = toDocumentTypeKey(removedDocType);
+        const uploadedDocuments = req.session.documents.documentDetails;
+
+        const documentsToRemove = uploadedDocuments.filter(doc => {
+          const uploadedDocTypeKey = doc.value?.DocumentType ? toDocumentTypeKey(doc.value.DocumentType) : '';
+
+          return uploadedDocTypeKey === removedDocTypeKey;
+        });
+
+        if (documentsToRemove?.length) {
+          const logger: LoggerInstance = console as unknown as LoggerInstance;
+          const documentManagerController = new DocumentManagerController(logger);
+          await documentManagerController.deleteDocuments(req as unknown as AppRequest, documentsToRemove);
+
+          const idsToRemoveFromSession = new Set(documentsToRemove.map(d => d.id));
+          req.session.documents.documentDetails = uploadedDocuments.filter(
+            doc => !idsToRemoveFromSession.has(doc.id)
+          );
+        }
+      }
 
       // Remove from DocumentSelection
       documentDetails.splice(index, 1);
@@ -230,36 +256,23 @@ export default function setupGeneralUploadRoute(app: Application): void {
         req.session.DocumentSelection.documentDetails = documentDetails;
       }
 
-      // Clean up uploaded files for this document type
-      if (removedDocType && req.session.documents?.documentDetails) {
-        // Normalize both document types to kebab-case for comparison
-        // removedDocType is already kebab-case from DocumentSelection
-        // but uploaded DocumentType is an enum value, so normalize it
-        const removedDocTypeKey = toDocumentTypeKey(removedDocType);
-        req.session.documents.documentDetails =
-          req.session.documents.documentDetails.filter(doc => {
-            const uploadedDocTypeKey = doc.value?.DocumentType
-              ? toDocumentTypeKey(doc.value.DocumentType)
-              : '';
-            return uploadedDocTypeKey !== removedDocTypeKey;
-          });
-      }
-
       // Clear upload errors for this document type
       if (removedDocType && req.session.uploadErrors) {
         delete req.session.uploadErrors[removedDocType];
       }
+
+      req.session.save((err) => {
+        if (err) {
+          return res.status(500).json({ success: false, error: 'Failed to save session' });
+        }
+
+        // Map to display format for frontend
+        const displayDocs = getSelectedDocumentTypesForDisplay(req);
+        res.json({ success: true, documents: displayDocs });
+      });
+    } catch (error) {
+      next(error);
     }
-
-    req.session.save((err) => {
-      if (err) {
-        return res.status(500).json({ success: false, error: 'Failed to save session' });
-      }
-
-      // Map to display format for frontend
-      const displayDocs = getSelectedDocumentTypesForDisplay(req);
-      res.json({ success: true, documents: displayDocs });
-    });
   });
 
   app.get(

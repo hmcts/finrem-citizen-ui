@@ -211,13 +211,21 @@ export default function (app: Application): void {
   app.delete(
     RouteNames.documentRemove,
     oidcMiddleware,
-    (req, res, next) => {
+    async (req, res, next) => {
       try {
         const appReq = req as AppRequest;
         const { fileId } = req.params;
 
         if (!appReq.session.documents?.documentDetails) {
           return res.json({ success: true, documents: [] });
+        }
+
+        const documentToRemove = appReq.session.documents.documentDetails.find(
+          doc => doc.id === fileId
+        );
+
+        if (documentToRemove) {
+          await documentController.deleteDocuments(appReq, [documentToRemove]);
         }
 
         appReq.session.documents.documentDetails =

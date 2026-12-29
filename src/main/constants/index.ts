@@ -88,6 +88,7 @@ export const UrlEndPoints = {
   SearchCases: (caseType: string) => `/searchCases?ctid=${caseType}`,
   UploadDocument: '/cases/documents',
   GetDocument: (documentId: string) => `/cases/documents/${documentId}/binary`,
+  DeleteDocument: (documentId: string) => `/cases/documents/${documentId}`,
   CaseRoles: '/case-users/search',
   PreviouslyUploadedDocuments: (caseId: string, userRole: string) => `/cases/${caseId}/event-triggers/${userRole}`,
 } as const;

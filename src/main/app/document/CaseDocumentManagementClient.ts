@@ -116,6 +116,17 @@ export class CaseDocumentManagementClient {
 
     response.data.pipe(res);
   }
+
+  async deleteDocument(documentId: string): Promise<void> {
+    try {
+      await this.client.delete(UrlEndPoints.DeleteDocument(documentId));
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return;
+      }
+      throw error;
+    }
+  }
 }
 
 interface CaseDocumentManagementResponse {
