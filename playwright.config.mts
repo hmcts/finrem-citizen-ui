@@ -1,14 +1,16 @@
+
 import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 import dotenv from 'dotenv';
 
-// Import HMCTS common configs
+// Import HMCTS common config
 const { CommonConfig } = await import('@hmcts/playwright-common/dist/config/common.config.js');
-const { ProjectsConfig } = await import('@hmcts/playwright-common/dist/config/projects.config.js');
 
 dotenv.config({ quiet: true });
 
 // 1. Determine Target URL and Results Directory
 const resultsDir = process.env.TEST_RESULTS_DIR || 'functional-output';
+const reportDir = process.env.PLAYWRIGHT_HTML_REPORT_DIR ||
+  `${resultsDir}/functional-test-report`;
 
 const getBaseUrl = (): string => {
   if (process.env.TEST_URL) {
@@ -29,7 +31,7 @@ const configuredWorkers = Number.parseInt(process.env.PLAYWRIGHT_WORKERS || '', 
 const workerCount = Number.isFinite(configuredWorkers) && configuredWorkers > 0 ? configuredWorkers : 4;
 const configuredRetries = Number.parseInt(process.env.PLAYWRIGHT_RETRIES || '', 10);
 const retryCount = Number.isFinite(configuredRetries) && configuredRetries >= 0 ? configuredRetries : 3;
-const testSupportRouteSecret = process.env.TEST_SUPPORT_ROUTE_SECRET  || 'local-functional-secret';
+const testSupportRouteSecret = process.env.TEST_SUPPORT_ROUTE_SECRET || 'local-functional-secret';
 const commonUse = (CommonConfig.recommended.use ?? {}) as Record<string, unknown>;
 const commonLaunchOptions = (commonUse.launchOptions ?? {}) as Record<string, unknown>;
 
@@ -39,6 +41,7 @@ if (!process.env.ALREADY_LOGGED && !process.env.PW_WORKER_INDEX) {
   console.log('-------------------------------------------------------');
   console.log(`🌍 TARGET URL:  ${finalBaseUrl}`);
   console.log(`📂 RESULTS DIR: ${resultsDir}`);
+  console.log(`📊 REPORT DIR:  ${reportDir}`);
   console.log(`🤖 ENVIRONMENT: ${displayEnv}`);
   console.log('-------------------------------------------------------');
   process.env.ALREADY_LOGGED = 'true';
@@ -51,8 +54,7 @@ const isRunningApiTests = process.env.RUN_API_TESTS === 'true';
 export default defineConfig({
   ...CommonConfig.recommended,
 
- // Link to test-specific tsconfig
-
+  // Link to test-specific tsconfig
   tsconfig: 'src/test/tsconfig.json',
 
   workers: workerCount,
@@ -64,8 +66,19 @@ export default defineConfig({
 
   reporter: [
     ...((CommonConfig.recommended.reporter as ReporterDescription[]) || []),
-    ['html', { outputFolder: `${resultsDir}/functional-test-report` }],
-    ['junit', { outputFile: `${resultsDir}/functional-test-result.xml` }],
+    [
+      'html',
+      {
+        outputFolder: reportDir,
+        open: 'never',
+      },
+    ],
+    [
+      'junit',
+      {
+        outputFile: `${resultsDir}/functional-test-result.xml`,
+      },
+    ],
   ] as ReporterDescription[],
 
   timeout: 30_000,
@@ -106,21 +119,33 @@ export default defineConfig({
       }
     : undefined,
 
+  // 4. Browser projects
   projects: [
     {
       name: 'chromium',
-      ...ProjectsConfig.chromium,
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+      },
+    },
+    {
       name: 'firefox',
-      ...ProjectsConfig.firefox,
       use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',
-      ...ProjectsConfig.webkit,
       use: { ...devices['Desktop Safari'] },
+    },
+    {
+      name: 'edge',
+      use: {
+        ...devices['Desktop Edge'],
+        channel: 'msedge',
+      },
     },
   ],
 });
