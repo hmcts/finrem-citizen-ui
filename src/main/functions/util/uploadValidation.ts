@@ -90,20 +90,20 @@ export async function validateUploadedFile(
   }
 
   try {
-    if (!(await isValidMimeType(file, caseId))) {
-      return FILE_VALIDATION_ERRORS.INVALID_TYPE;
-    }
-  } catch {
-    logger.info('Upload validation failed during file type checks', { caseId });
-    return FILE_VALIDATION_ERRORS.UPLOAD_FAILED;
-  }
-
-  try {
     if (await isPasswordProtectedFile(file)) {
       return FILE_VALIDATION_ERRORS.PASSWORD_PROTECTED;
     }
   } catch {
     logger.info('Upload validation failed during password-protection checks', { caseId });
+    return FILE_VALIDATION_ERRORS.UPLOAD_FAILED;
+  }
+
+  try {
+    if (!(await isValidMimeType(file, caseId))) {
+      return FILE_VALIDATION_ERRORS.INVALID_TYPE;
+    }
+  } catch {
+    logger.info('Upload validation failed during file type checks', { caseId });
     return FILE_VALIDATION_ERRORS.UPLOAD_FAILED;
   }
 
