@@ -45,8 +45,8 @@ describe('Autocomplete Route', () => {
       expect(response.headers.location).toBe(PublicRoutes.login);
     });
 
-    it('should return all document types when query is empty', async () => {
-      const response = await request(app).get(PrivateRoutes.autocomplete).query({ q: '' });
+    it('should return the document types dataset', async () => {
+      const response = await request(app).get(PrivateRoutes.autocomplete);
 
       expect(response.status).toBe(200);
       expect(response.body.length).toBeGreaterThan(0);
@@ -55,44 +55,10 @@ describe('Autocomplete Route', () => {
           expect.objectContaining({
             label: expect.any(String),
             value: expect.any(String),
+            aliases: expect.any(Array),
           }),
         ])
       );
-    });
-
-    it('should return matching documents by label', async () => {
-      const response = await request(app).get(PrivateRoutes.autocomplete).query({ q: 'bank' });
-
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            id: 38,
-            label: 'Bank statements',
-            value: 'bank-statements',
-          }),
-        ])
-      );
-    });
-
-    it('should return matching documents by alias', async () => {
-      const response = await request(app).get(PrivateRoutes.autocomplete).query({ q: 'FP9' });
-
-      expect(response.status).toBe(200);
-      expect(response.body.length).toBeGreaterThan(0);
-    });
-
-    it('should return "Other document" when no matches found', async () => {
-      const response = await request(app).get(PrivateRoutes.autocomplete).query({ q: 'xyz123nonexistent' });
-
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual([
-        {
-          id: 99,
-          label: 'Other document',
-          value: 'other-document',
-        },
-      ]);
     });
 
     it('should exclude already-selected document types from results', async () => {

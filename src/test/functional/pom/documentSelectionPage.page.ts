@@ -95,13 +95,7 @@ export class DocumentSelectionPage extends BasePage {
     await expect(this.documentTypeInput).toBeEnabled();
 
     await this.documentTypeInput.fill('');
-    const autocompleteResponsePromise = this.page.waitForResponse(response => {
-      return response.url().includes('/autocomplete')
-        && response.url().includes(`q=${encodeURIComponent(searchTerm)}`)
-        && response.ok();
-    });
     await this.documentTypeInput.pressSequentially(searchTerm);
-    await autocompleteResponsePromise;
 
     const suggestion = this.page.getByRole('option', { name: expectedDocumentLabel, exact: true });
     await expect(suggestion).toBeVisible();
