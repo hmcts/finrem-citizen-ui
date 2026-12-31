@@ -65,7 +65,7 @@
     "express-rate-limit": "^8.7.0",
     "express-session": "1.19.0",
     "fs-extra": "^11.3.4",
-    "glob": "^14.0.6",
+    "glob": "^15.0.14",
     "govuk-frontend": "^6.0.0",
     "helmet": "8.3.0",
     "ioredis": "^6.0.0",
@@ -144,7 +144,7 @@
     "qs": "^6.17.0",
     "@opentelemetry/core": "^2.8.0",
     "colord": "^2.9.4",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "@opentelemetry/instrumentation-http": "0.223.2",
     "follow-redirects": "^1.16.1"
   }
